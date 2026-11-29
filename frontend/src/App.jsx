@@ -1,8 +1,7 @@
-import { useContext } from "react";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { useContext, useEffect } from "react";
+import { BrowserRouter, Navigate, Routes, Route, useLocation } from "react-router-dom";
 import { AuthContext } from "./context/AuthContext";
 
-import Landing from "./pages/Landing.jsx";
 import Login from "./pages/Login.jsx";
 import Register from "./pages/Register.jsx";
 import StudentDashboard from "./pages/StudentDashboard.jsx";
@@ -20,28 +19,59 @@ import EventApprovals from "./pages/EventApprovals.jsx";
 import MyTickets from "./pages/MyTickets.jsx";
 import EventRegistrations from "./pages/EventRegistrations.jsx";
 import FacultyAnalytics from "./pages/FacultyAnalytics.jsx";
+import TotalStudents from "./pages/TotalStudents.jsx";
 import CreateIssue from "./pages/CreateIssue.jsx";
 import MyIssues from "./pages/MyIssues.jsx";
 import IssueDetails from "./pages/IssueDetails.jsx";
 import ManageIssue from "./pages/ManageIssue.jsx";
+import Profile from "./pages/Profile.jsx";
 import NotFound from "./pages/NotFound.jsx";
 
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
 import AppShell from "./components/AppShell.jsx";
 import Footer from "./components/Footer.jsx";
 import Navbar from "./components/Navbar.jsx";
+import AuthSplitLayout from "./components/AuthSplitLayout.jsx";
+
+const ScrollToTop = () => {
+    const { pathname, hash } = useLocation();
+
+    useEffect(() => {
+        if (hash) {
+            const targetId = hash.slice(1);
+            let attempts = 0;
+            const tryScroll = () => {
+                const el = document.getElementById(targetId);
+                if (el) {
+                    el.scrollIntoView({ behavior: "smooth", block: "start" });
+                    return;
+                }
+                if (attempts < 10) {
+                    attempts += 1;
+                    requestAnimationFrame(tryScroll);
+                }
+            };
+            requestAnimationFrame(tryScroll);
+            return;
+        }
+
+        window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    }, [pathname, hash]);
+
+    return null;
+};
 
 const PublicLayout = ({ children }) => (
-    <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-[#090909] text-slate-900 dark:text-white transition-colors duration-200">
+    <div className="min-h-screen flex flex-col bg-[#F3F1ED] dark:bg-[#0e0f14] text-[#1F1F23] dark:text-zinc-100">
         <Navbar />
-        <main className="flex-1 pt-16">{children}</main>
+        <main className="flex-1 pt-16 min-w-0">{children}</main>
         <Footer />
     </div>
 );
 
-const ProtectedShell = ({ allowedRole, allowedRoles, children }) => (
+const ProtectedShell = ({ allowedRole, allowedRoles, showFooter = false, children }) => (
     <ProtectedRoute allowedRole={allowedRole} allowedRoles={allowedRoles}>
-        <AppShell>{children}</AppShell>
+        <AppShell showFooter={showFooter}>{children}</AppShell>
     </ProtectedRoute>
 );
 
@@ -56,31 +86,17 @@ const AdaptiveShell = ({ children }) => {
 function App() {
     return (
         <BrowserRouter>
+            <ScrollToTop />
             <Routes>
-                {/* Public Routes */}
+                {/* Public & Auth Routes */}
+                <Route element={<AuthSplitLayout />}>
+                    <Route path="/" element={<Login />} />
+                    <Route path="/login" element={<Login />} />
+                    <Route path="/register" element={<Register />} />
+                </Route>
                 <Route
-                    path="/"
-                    element={
-                        <PublicLayout>
-                            <Landing />
-                        </PublicLayout>
-                    }
-                />
-                <Route
-                    path="/login"
-                    element={
-                        <PublicLayout>
-                            <Login />
-                        </PublicLayout>
-                    }
-                />
-                <Route
-                    path="/register"
-                    element={
-                        <PublicLayout>
-                            <Register />
-                        </PublicLayout>
-                    }
+                    path="/get-started"
+                    element={<Navigate to="/login" replace />}
                 />
                 <Route
                     path="/clubs"
@@ -107,11 +123,20 @@ function App() {
                     }
                 />
 
+                <Route
+                    path="/profile"
+                    element={
+                        <ProtectedShell>
+                            <Profile />
+                        </ProtectedShell>
+                    }
+                />
+
                 {/* Student Routes */}
                 <Route
                     path="/student/dashboard"
                     element={
-                        <ProtectedShell allowedRole="student">
+                        <ProtectedShell allowedRole="student" showFooter>
                             <StudentDashboard />
                         </ProtectedShell>
                     }
@@ -173,6 +198,14 @@ function App() {
                     }
                 />
                 <Route
+                    path="/student/issues/new"
+                    element={
+                        <ProtectedShell allowedRole="student">
+                            <Navigate to="/student/create-issue" replace />
+                        </ProtectedShell>
+                    }
+                />
+                <Route
                     path="/student/my-issues"
                     element={
                         <ProtectedShell allowedRole="student">
@@ -193,7 +226,7 @@ function App() {
                 <Route
                     path="/club-head/dashboard"
                     element={
-                        <ProtectedShell allowedRoles={["club_head", "co_head"]}>
+                        <ProtectedShell allowedRoles={["club_head", "co_head"]} showFooter>
                             <ClubHeadDashboard />
                         </ProtectedShell>
                     }
@@ -235,7 +268,7 @@ function App() {
                 <Route
                     path="/faculty/dashboard"
                     element={
-                        <ProtectedShell allowedRoles={["faculty", "admin"]}>
+                        <ProtectedShell allowedRoles={["faculty", "admin"]} showFooter>
                             <FacultyDashboard />
                         </ProtectedShell>
                     }
@@ -289,9 +322,17 @@ function App() {
                     }
                 />
                 <Route
-                    path="/admin/dashboard"
+                    path="/faculty/students"
                     element={
                         <ProtectedShell allowedRoles={["faculty", "admin"]}>
+                            <TotalStudents />
+                        </ProtectedShell>
+                    }
+                />
+                <Route
+                    path="/admin/dashboard"
+                    element={
+                        <ProtectedShell allowedRoles={["faculty", "admin"]} showFooter>
                             <AdminDashboard />
                         </ProtectedShell>
                     }
