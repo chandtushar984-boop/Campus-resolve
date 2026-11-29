@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { AlertCircle, Building2, CalendarDays, CheckSquare, Users } from "lucide-react";
+import { Link } from "react-router-dom";
+import { AlertCircle, Building2, CalendarDays, CheckSquare, GraduationCap, Users } from "lucide-react";
 import api from "../services/api";
 import Loader from "../components/Loader";
 import AnalyticsCharts from "../components/AnalyticsCharts";
@@ -46,6 +47,7 @@ const FacultyAnalytics = () => {
     }
 
     const summary = analytics?.summary || {
+        totalRegisteredStudents: 0,
         totalClubs: 0,
         totalEvents: 0,
         pendingApprovals: 0,
@@ -53,6 +55,12 @@ const FacultyAnalytics = () => {
     };
 
     const cards = [
+        {
+            label: "Total Registered Students",
+            value: summary.totalRegisteredStudents ?? 0,
+            icon: GraduationCap,
+            to: "/faculty/students",
+        },
         { label: "Total Clubs", value: summary.totalClubs, icon: Building2 },
         { label: "Total Events", value: summary.totalEvents, icon: CalendarDays },
         { label: "Pending Approvals", value: summary.pendingApprovals, icon: CheckSquare },
@@ -68,22 +76,38 @@ const FacultyAnalytics = () => {
                 </p>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
                 {cards.map((card) => {
                     const Icon = card.icon;
-                    return (
-                        <div key={card.label} className="card p-5">
+                    const inner = (
+                        <>
                             <div className="flex items-center justify-between gap-3 mb-2">
                                 <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                                     {card.label}
                                 </span>
-                                <span className="w-9 h-9 rounded-lg bg-sky-50 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
+                                <span className="w-9 h-9 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
                                     <Icon className="w-4 h-4" />
                                 </span>
                             </div>
                             <p className="text-2xl font-bold text-slate-900 dark:text-white">
                                 {card.value}
                             </p>
+                        </>
+                    );
+                    if (card.to) {
+                        return (
+                            <Link
+                                key={card.label}
+                                to={card.to}
+                                className="card p-5 no-underline hover:border-indigo-300 dark:hover:border-indigo-700 transition-colors"
+                            >
+                                {inner}
+                            </Link>
+                        );
+                    }
+                    return (
+                        <div key={card.label} className="card p-5">
+                            {inner}
                         </div>
                     );
                 })}
