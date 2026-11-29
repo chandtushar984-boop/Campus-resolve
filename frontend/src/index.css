@@ -298,3 +298,19 @@
     color: #f8fafc;
   }
 }
+/* Card hover enhancement */
+@media (hover: hover) {
+  .card {
+    transition: box-shadow 0.25s ease, border-color 0.25s ease;
+  }
+
+  .card:hover {
+    box-shadow: 0 8px 20px rgba(31, 31, 35, 0.08);
+    border-color: #c4b5fd;
+  }
+
+  .dark .card:hover {
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+    border-color: #6366f1;
+  }
+}
