@@ -1,7 +1,6 @@
+import { useContext } from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
-import {
-    BarChart3,
-} from "lucide-react";
+import { AuthContext } from "./context/AuthContext";
 
 import Landing from "./pages/Landing.jsx";
 import Login from "./pages/Login.jsx";
@@ -20,7 +19,7 @@ import ManageEvents from "./pages/ManageEvents.jsx";
 import EventApprovals from "./pages/EventApprovals.jsx";
 import MyTickets from "./pages/MyTickets.jsx";
 import EventRegistrations from "./pages/EventRegistrations.jsx";
-import PortalSection from "./pages/PortalSection.jsx";
+import FacultyAnalytics from "./pages/FacultyAnalytics.jsx";
 import CreateIssue from "./pages/CreateIssue.jsx";
 import MyIssues from "./pages/MyIssues.jsx";
 import IssueDetails from "./pages/IssueDetails.jsx";
@@ -33,9 +32,9 @@ import Footer from "./components/Footer.jsx";
 import Navbar from "./components/Navbar.jsx";
 
 const PublicLayout = ({ children }) => (
-    <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950">
+    <div className="min-h-screen flex flex-col bg-[#F3F1ED] dark:bg-[#0e0f14]">
         <Navbar />
-        <main className="flex-1">{children}</main>
+        <main className="flex-1 pt-16">{children}</main>
         <Footer />
     </div>
 );
@@ -45,6 +44,14 @@ const ProtectedShell = ({ allowedRole, allowedRoles, children }) => (
         <AppShell>{children}</AppShell>
     </ProtectedRoute>
 );
+
+const AdaptiveShell = ({ children }) => {
+    const { user, token } = useContext(AuthContext);
+    if (token && user) {
+        return <AppShell>{children}</AppShell>;
+    }
+    return <PublicLayout>{children}</PublicLayout>;
+};
 
 function App() {
     return (
@@ -75,6 +82,30 @@ function App() {
                         </PublicLayout>
                     }
                 />
+                <Route
+                    path="/clubs"
+                    element={
+                        <PublicLayout>
+                            <ClubsDirectory />
+                        </PublicLayout>
+                    }
+                />
+                <Route
+                    path="/clubs/:id"
+                    element={
+                        <PublicLayout>
+                            <ClubDetails />
+                        </PublicLayout>
+                    }
+                />
+                <Route
+                    path="/events"
+                    element={
+                        <PublicLayout>
+                            <ExploreEvents />
+                        </PublicLayout>
+                    }
+                />
 
                 {/* Student Routes */}
                 <Route
@@ -96,9 +127,9 @@ function App() {
                 <Route
                     path="/events/:id"
                     element={
-                        <ProtectedShell allowedRoles={["student", "club_head", "co_head", "faculty", "admin"]}>
+                        <AdaptiveShell>
                             <EventDetails />
-                        </ProtectedShell>
+                        </AdaptiveShell>
                     }
                 />
                 <Route
@@ -253,13 +284,7 @@ function App() {
                     path="/faculty/analytics"
                     element={
                         <ProtectedShell allowedRoles={["faculty", "admin"]}>
-                            <PortalSection
-                                title="Analytics"
-                                subtitle="Track university-wide club participation and event metrics."
-                                emptyTitle="Analytics data not available yet"
-                                emptyDescription="Participation metrics and event trends will appear here once event data is recorded."
-                                icon={BarChart3}
-                            />
+                            <FacultyAnalytics />
                         </ProtectedShell>
                     }
                 />
