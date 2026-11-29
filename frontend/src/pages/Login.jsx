@@ -157,7 +157,6 @@ const Login = () => {
                     <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
                         Welcome back
                     </h1>
-
                     <p className="text-slate-500 dark:text-[#858585] text-sm mt-1">
                         Sign in to your CampusResolve account
                     </p>
@@ -250,6 +249,7 @@ const Login = () => {
                         </button>
                     </form>
 
+                    {/* Demo Login */}
                     <div className="pt-5 border-t border-slate-200 dark:border-[#292929]">
                         <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-[#858585] text-center mb-3">
                             Quick Demo Access
@@ -274,7 +274,6 @@ const Login = () => {
                                         className="btn-secondary text-xs px-2.5 py-2 disabled:opacity-60 disabled:cursor-not-allowed"
                                     >
                                         <Icon className="w-3.5 h-3.5 shrink-0 text-sky-600 dark:text-sky-400" />
-
                                         <span className="truncate">
                                             {busy
                                                 ? "Signing in..."

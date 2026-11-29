@@ -121,7 +121,6 @@ const Register = () => {
                     <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
                         Create your account
                     </h1>
-
                     <p className="text-slate-500 dark:text-[#858585] text-sm mt-1">
                         Student registration for CampusResolve
                     </p>
@@ -206,7 +205,6 @@ const Register = () => {
                             <label htmlFor="reg-password" className="form-label">
                                 Password
                             </label>
-
                             <div className="relative">
                                 <input
                                     id="reg-password"
