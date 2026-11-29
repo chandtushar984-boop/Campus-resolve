@@ -27,7 +27,7 @@ const PortalSection = ({ title, subtitle, emptyTitle, emptyDescription, icon: Ic
             </div>
 
             <div className="card p-8 sm:p-12 text-center">
-                <div className="w-12 h-12 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mx-auto mb-4">
+                <div className="w-12 h-12 rounded-xl bg-sky-50 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400 flex items-center justify-center mx-auto mb-4">
                     <Icon className="w-6 h-6" />
                 </div>
                 <h2 className="text-base font-semibold text-slate-900 dark:text-white">
