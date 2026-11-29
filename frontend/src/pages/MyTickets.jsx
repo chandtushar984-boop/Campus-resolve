@@ -142,7 +142,7 @@ const MyTickets = () => {
                                     <div>
                                         <Link
                                             to={ev ? `/events/${ev._id}` : "#"}
-                                            className="text-base font-semibold text-slate-900 dark:text-white hover:text-sky-600 dark:hover:text-sky-400 no-underline"
+                                            className="text-base font-semibold text-slate-900 dark:text-white hover:text-indigo-600 dark:hover:text-indigo-400 no-underline"
                                         >
                                             {ev?.title || "Campus Event"}
                                         </Link>
