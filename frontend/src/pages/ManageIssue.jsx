@@ -120,8 +120,8 @@ const ManageIssue = () => {
                                 Raised By
                             </p>
                             <div className="flex items-center gap-3">
-                                <div className="w-10 h-10 rounded-full bg-indigo-100 flex items-center justify-center shrink-0">
-                                    <span className="text-indigo-700 text-sm font-bold">
+                                <div className="w-10 h-10 rounded-full bg-sky-50 dark:bg-sky-950/40 border border-sky-100 dark:border-sky-900/40 flex items-center justify-center shrink-0">
+                                    <span className="text-sky-700 dark:text-sky-300 text-sm font-bold">
                                         {issue.createdBy?.name
                                             ?.charAt(0)
                                             ?.toUpperCase()}

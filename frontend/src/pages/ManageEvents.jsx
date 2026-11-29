@@ -390,7 +390,7 @@ const ManageEvents = () => {
                                 <img
                                     src={resolvePosterUrl(form.posterImage)}
                                     alt="Poster preview"
-                                    className="w-24 h-16 object-cover rounded-lg border border-slate-200 dark:border-slate-700"
+                                    className="w-24 h-16 object-cover rounded-lg border border-slate-200 dark:border-[#292929]"
                                 />
                                 <button
                                     type="button"
@@ -463,7 +463,7 @@ const ManageEvents = () => {
                                         <span className={`badge ${getStatusBadge(event.approvalStatus)}`}>
                                             {event.approvalStatus}
                                         </span>
-                                        <span className="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                                        <span className="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-slate-100 dark:bg-[#222222] text-slate-600 dark:text-[#b3b3b3]">
                                             {event.category}
                                         </span>
                                     </div>
