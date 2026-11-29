@@ -4,7 +4,13 @@ import ClubMembership from "../models/clubMembership.model.js";
 import Event from "../models/event.model.js";
 import EventRegistration from "../models/eventRegistration.model.js";
 import Notification from "../models/notification.model.js";
+import User from "../models/user.model.js";
 import { getClubRatingsMap, getEventRatingsMap } from "./review.controller.js";
+
+const REGISTERED_STUDENT_FILTER = {
+    role: { $in: ["student", "club_head", "co_head"] },
+    isDemo: { $ne: true },
+};
 
 const getStudentAnalytics = async (req, res) => {
     try {
@@ -204,6 +210,7 @@ const getClubHeadAnalytics = async (req, res) => {
 const getFacultyAnalytics = async (req, res) => {
     try {
         const [
+            totalRegisteredStudents,
             totalClubs,
             totalEvents,
             pendingApprovals,
@@ -211,6 +218,7 @@ const getFacultyAnalytics = async (req, res) => {
             clubAgg,
             categoryAgg,
         ] = await Promise.all([
+            User.countDocuments(REGISTERED_STUDENT_FILTER),
             Club.countDocuments({ isActive: true }),
             Event.countDocuments({}),
             Event.countDocuments({ approvalStatus: "Pending" }),
@@ -271,6 +279,7 @@ const getFacultyAnalytics = async (req, res) => {
             success: true,
             analytics: {
                 summary: {
+                    totalRegisteredStudents,
                     totalClubs,
                     totalEvents,
                     pendingApprovals,
@@ -288,8 +297,38 @@ const getFacultyAnalytics = async (req, res) => {
     }
 };
 
+const getRegisteredStudents = async (req, res) => {
+    try {
+        const students = await User.find(REGISTERED_STUDENT_FILTER)
+            .select("name email rollNo course semester role createdAt")
+            .sort({ createdAt: -1, name: 1 })
+            .lean();
+
+        const safeStudents = req.user?.isDemo
+            ? students.map((student) => ({
+                  ...student,
+                  name: "Student (Demo Redacted)",
+                  email: "Hidden in demo mode",
+                  rollNo: "REDACTED",
+              }))
+            : students;
+
+        return res.status(200).json({
+            success: true,
+            total: safeStudents.length,
+            students: safeStudents,
+        });
+    } catch {
+        return res.status(500).json({
+            success: false,
+            message: "Failed to load registered students.",
+        });
+    }
+};
+
 export {
     getStudentAnalytics,
     getClubHeadAnalytics,
     getFacultyAnalytics,
+    getRegisteredStudents,
 };
