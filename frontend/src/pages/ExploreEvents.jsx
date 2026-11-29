@@ -165,17 +165,17 @@ const ExploreEvents = () => {
                                         <img
                                             src={poster}
                                             alt={event.title}
-                                            className="w-full h-44 object-cover border-b border-slate-200 dark:border-slate-800"
+                                            className="w-full h-44 object-cover border-b border-slate-200 dark:border-[#292929]"
                                         />
                                     ) : (
-                                        <div className="w-full h-36 bg-gradient-to-br from-indigo-50 to-slate-100 dark:from-indigo-950/50 dark:to-slate-900 border-b border-slate-200 dark:border-slate-800 flex items-center justify-center">
-                                            <CalendarDays className="w-10 h-10 text-indigo-400" />
+                                        <div className="w-full h-36 bg-slate-100 dark:bg-[#121212] border-b border-slate-200 dark:border-[#292929] flex items-center justify-center">
+                                            <CalendarDays className="w-10 h-10 text-slate-400 dark:text-[#858585]" />
                                         </div>
                                     )}
 
                                     <div className="p-5 space-y-2.5">
                                         <div className="flex items-center justify-between gap-2">
-                                            <span className="px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300">
+                                            <span className="px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-sky-50 dark:bg-sky-950/40 text-sky-700 dark:text-sky-300">
                                                 {event.category}
                                             </span>
                                             <span className="text-xs text-slate-500 dark:text-slate-400 truncate">

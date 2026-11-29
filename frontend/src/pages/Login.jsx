@@ -113,16 +113,16 @@ const Login = () => {
     };
 
     return (
-        <div className="min-h-[calc(100vh-130px)] flex items-center justify-center p-4 bg-slate-50 dark:bg-slate-950 py-10">
+        <div className="min-h-[calc(100vh-130px)] flex items-center justify-center p-4 bg-slate-50 dark:bg-[#090909] py-10 transition-colors duration-200">
             <div className="w-full max-w-md">
                 <div className="text-center mb-7">
-                    <div className="inline-flex w-12 h-12 rounded-xl bg-indigo-600 items-center justify-center shadow-sm mb-4 text-white">
+                    <div className="inline-flex w-12 h-12 rounded-xl bg-sky-600 items-center justify-center shadow-xs mb-4 text-white">
                         <GraduationCap className="w-6 h-6" />
                     </div>
                     <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
                         Welcome back
                     </h1>
-                    <p className="text-slate-500 dark:text-slate-400 text-sm mt-1">
+                    <p className="text-slate-500 dark:text-[#858585] text-sm mt-1">
                         Sign in to your CampusResolve account
                     </p>
                 </div>
@@ -185,8 +185,8 @@ const Login = () => {
                     </form>
 
                     {/* Demo Login */}
-                    <div className="pt-5 border-t border-slate-200 dark:border-slate-800">
-                        <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 text-center mb-3">
+                    <div className="pt-5 border-t border-slate-200 dark:border-[#292929]">
+                        <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-[#858585] text-center mb-3">
                             Quick Demo Access
                         </p>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -201,7 +201,7 @@ const Login = () => {
                                         disabled={isLoading || Boolean(demoLoadingRole)}
                                         className="btn-secondary text-xs px-2.5 py-2 disabled:opacity-60 disabled:cursor-not-allowed"
                                     >
-                                        <Icon className="w-3.5 h-3.5 shrink-0" />
+                                        <Icon className="w-3.5 h-3.5 shrink-0 text-sky-600 dark:text-sky-400" />
                                         <span className="truncate">
                                             {busy ? "Signing in..." : item.label}
                                         </span>
@@ -212,11 +212,11 @@ const Login = () => {
                     </div>
                 </div>
 
-                <p className="text-center mt-5 text-sm text-slate-500 dark:text-slate-400">
+                <p className="text-center mt-5 text-sm text-slate-500 dark:text-[#858585]">
                     Don&apos;t have an account?{" "}
                     <Link
                         to="/register"
-                        className="font-semibold text-indigo-600 dark:text-indigo-400 hover:underline"
+                        className="font-semibold text-sky-600 dark:text-sky-400 hover:underline"
                     >
                         Register here
                     </Link>

@@ -6,10 +6,10 @@ const Loader = ({ label = "Loading..." }) => {
             role="status"
         >
             <div className="relative w-11 h-11">
-                <div className="absolute inset-0 rounded-full border-4 border-indigo-100 dark:border-slate-800" />
-                <div className="absolute inset-0 rounded-full border-4 border-transparent border-t-indigo-600 dark:border-t-indigo-400 animate-spin" />
+                <div className="absolute inset-0 rounded-full border-4 border-slate-200 dark:border-[#222222]" />
+                <div className="absolute inset-0 rounded-full border-4 border-transparent border-t-sky-600 dark:border-t-sky-400 animate-spin" />
             </div>
-            <p className="text-sm text-slate-500 dark:text-slate-400 font-medium">{label}</p>
+            <p className="text-sm text-slate-500 dark:text-[#b3b3b3] font-medium">{label}</p>
         </div>
     );
 };

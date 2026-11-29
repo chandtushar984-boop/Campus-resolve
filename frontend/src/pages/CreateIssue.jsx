@@ -74,10 +74,10 @@ const CreateIssue = () => {
                 <button
                     type="button"
                     onClick={() => navigate(-1)}
-                    className="w-9 h-9 rounded-lg border border-slate-200 bg-white flex items-center justify-center hover:bg-slate-50 transition-colors"
+                    className="w-9 h-9 rounded-lg border border-slate-200 dark:border-[#292929] bg-white dark:bg-[#181818] flex items-center justify-center hover:bg-slate-50 dark:hover:bg-[#222222] transition-colors"
                 >
                     <svg
-                        className="w-4 h-4 text-slate-600"
+                        className="w-4 h-4 text-slate-600 dark:text-[#b3b3b3]"
                         fill="none"
                         stroke="currentColor"
                         viewBox="0 0 24 24"
@@ -92,7 +92,7 @@ const CreateIssue = () => {
                 </button>
                 <div>
                     <h1 className="page-title">Raise New Issue</h1>
-                    <p className="text-slate-500 text-sm mt-0.5">
+                    <p className="text-slate-500 dark:text-[#858585] text-sm mt-0.5">
                         Describe your problem and we'll get it resolved
                     </p>
                 </div>
@@ -100,9 +100,9 @@ const CreateIssue = () => {
 
             <div className="card p-8">
                 {error && (
-                    <div className="mb-6 px-4 py-3 bg-red-50 border border-red-200 rounded-lg flex items-center gap-2">
+                    <div className="mb-6 px-4 py-3 bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900/50 rounded-lg flex items-center gap-2">
                         <svg
-                            className="w-4 h-4 text-red-500 shrink-0"
+                            className="w-4 h-4 text-red-500 dark:text-red-400 shrink-0"
                             fill="none"
                             stroke="currentColor"
                             viewBox="0 0 24 24"
@@ -114,7 +114,7 @@ const CreateIssue = () => {
                                 d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
                             />
                         </svg>
-                        <p className="text-red-600 text-sm">{error}</p>
+                        <p className="text-red-600 dark:text-red-400 text-sm">{error}</p>
                     </div>
                 )}
 
