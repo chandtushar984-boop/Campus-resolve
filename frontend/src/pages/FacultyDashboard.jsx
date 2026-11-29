@@ -7,12 +7,14 @@ import {
     Building2,
     CalendarDays,
     CheckSquare,
+    GraduationCap,
     Users,
 } from "lucide-react";
 import api from "../services/api";
 import Loader from "../components/Loader";
 import AnalyticsCharts from "../components/AnalyticsCharts";
 import { AuthContext } from "../context/AuthContext";
+import { Toast } from "../utils/toast";
 
 const formatDate = (date) =>
     new Date(date).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
@@ -56,6 +58,7 @@ const FacultyDashboard = () => {
     const [statusFilter, setStatusFilter] = useState("All");
     const [priorityFilter, setPriorityFilter] = useState("All");
     const [sortOrder, setSortOrder] = useState("newest");
+    const [updatingIssueId, setUpdatingIssueId] = useState("");
 
     useEffect(() => {
         let isMounted = true;
@@ -88,12 +91,52 @@ const FacultyDashboard = () => {
         };
     }, []);
 
+    const handleQuickStatusChange = async (issueId, nextStatus) => {
+        if (!issueId || !nextStatus || updatingIssueId === issueId) return;
+        setUpdatingIssueId(issueId);
+        try {
+            const res = await api.patch(`/issues/${issueId}/status`, {
+                status: nextStatus,
+            });
+            const updated = res.data?.issue;
+            setIssues((prev) =>
+                prev.map((item) =>
+                    item._id === issueId
+                        ? { ...item, status: updated?.status || nextStatus }
+                        : item
+                )
+            );
+            Toast.fire({
+                icon: "success",
+                title: res.data?.message || "Complaint status updated.",
+            });
+        } catch (err) {
+            Toast.fire({
+                icon: "error",
+                title:
+                    err.response?.data?.message ||
+                    "Failed to update complaint status.",
+            });
+        } finally {
+            setUpdatingIssueId("");
+        }
+    };
+
     const filteredIssues = useMemo(() => {
         let result = [...issues];
 
         if (search.trim()) {
             const q = search.trim().toLowerCase();
-            result = result.filter((i) => i.title?.toLowerCase().includes(q));
+            result = result.filter((i) =>
+                [
+                    i.title,
+                    i.description,
+                    i.category,
+                    i.createdBy?.name,
+                    i.createdBy?.rollNo,
+                    i.createdBy?.email,
+                ].some((val) => val?.toLowerCase().includes(q))
+            );
         }
         if (statusFilter !== "All") {
             result = result.filter((i) => i.status === statusFilter);
@@ -112,12 +155,20 @@ const FacultyDashboard = () => {
     }, [issues, search, statusFilter, priorityFilter, sortOrder]);
 
     const summary = analytics?.summary || {};
+    const totalRegisteredStudents = summary.totalRegisteredStudents ?? 0;
     const totalClubs = summary.totalClubs ?? 0;
     const totalEvents = summary.totalEvents ?? 0;
     const pendingApprovalsCount = summary.pendingApprovals ?? 0;
     const totalRegistrations = summary.totalRegistrations ?? 0;
 
     const approvalStats = [
+        {
+            label: "Total Registered Students",
+            value: isLoading ? "—" : totalRegisteredStudents,
+            hint: "Verified student accounts",
+            icon: GraduationCap,
+            to: "/faculty/students",
+        },
         {
             label: "Total Clubs",
             value: isLoading ? "—" : totalClubs,
@@ -180,30 +231,30 @@ const FacultyDashboard = () => {
     return (
         <div className="page-wrapper space-y-6">
             {/* Welcome Header */}
-            <section className="card p-6 sm:p-8 bg-slate-900 dark:bg-[#121212] border border-slate-800 dark:border-[#292929] text-white shadow-sm">
+            <section className="card p-6 sm:p-8 bg-gradient-to-r from-indigo-600 to-indigo-700 dark:from-indigo-900 dark:to-slate-900 border-indigo-600/20 text-white">
                 <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                     <div className="min-w-0">
-                        <p className="text-xs font-semibold uppercase tracking-wider text-sky-400 mb-1">
+                        <p className="text-xs font-semibold uppercase tracking-wider text-indigo-200 mb-1">
                             Faculty Dashboard
                         </p>
                         <h1 className="text-2xl sm:text-3xl font-bold tracking-tight truncate">
                             Welcome, {user?.name || "Faculty Coordinator"}
                         </h1>
-                        <p className="text-sm text-slate-300 dark:text-[#b3b3b3] mt-1.5">
+                        <p className="text-sm text-indigo-100 mt-1.5">
                             Oversee event approvals, university clubs, and campus-wide activity.
                         </p>
                     </div>
                     <div className="flex flex-wrap items-center gap-3 shrink-0">
                         <Link
                             to="/faculty/approvals"
-                            className="inline-flex items-center justify-center gap-2 min-h-[42px] px-4 py-2 rounded-lg bg-sky-600 hover:bg-sky-700 text-white font-semibold text-sm transition-colors no-underline shadow-xs"
+                            className="inline-flex items-center justify-center gap-2 min-h-[42px] px-4 py-2 rounded-lg bg-white text-indigo-700 font-semibold text-sm hover:bg-indigo-50 transition-colors no-underline"
                         >
                             <CheckSquare className="w-4 h-4" />
                             Event Approvals
                         </Link>
                         <Link
                             to="/faculty/clubs"
-                            className="inline-flex items-center justify-center gap-2 min-h-[42px] px-4 py-2 rounded-lg bg-white/10 dark:bg-[#1f1f1f] text-white border border-white/20 dark:border-[#333333] font-semibold text-sm hover:bg-white/15 dark:hover:bg-[#282828] transition-colors no-underline"
+                            className="inline-flex items-center justify-center gap-2 min-h-[42px] px-4 py-2 rounded-lg bg-indigo-500/40 text-white border border-indigo-300/40 font-semibold text-sm hover:bg-indigo-500/60 transition-colors no-underline"
                         >
                             <Building2 className="w-4 h-4" />
                             Clubs &amp; Organizers
@@ -214,23 +265,23 @@ const FacultyDashboard = () => {
 
             {/* Approval Statistics */}
             <section aria-label="Approval statistics">
-                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
                     {approvalStats.map((stat) => {
                         const Icon = stat.icon;
                         const content = (
                             <>
                                 <div className="flex items-center justify-between gap-3 mb-3">
-                                    <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-[#858585]">
+                                    <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                                         {stat.label}
                                     </span>
-                                    <span className="w-9 h-9 rounded-lg bg-sky-50 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
+                                    <span className="w-9 h-9 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
                                         <Icon className="w-4 h-4" />
                                     </span>
                                 </div>
                                 <p className="text-2xl font-bold text-slate-900 dark:text-white">
                                     {stat.value}
                                 </p>
-                                <p className="text-xs text-slate-500 dark:text-[#858585] mt-1">
+                                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
                                     {stat.hint}
                                 </p>
                             </>
@@ -240,7 +291,7 @@ const FacultyDashboard = () => {
                             <a
                                 key={stat.label}
                                 href={stat.to}
-                                className="card p-5 hover:border-sky-300 dark:hover:border-sky-700/60 transition-colors no-underline block"
+                                className="card p-5 hover:border-indigo-300 dark:hover:border-indigo-700 transition-colors no-underline block"
                             >
                                 {content}
                             </a>
@@ -248,7 +299,7 @@ const FacultyDashboard = () => {
                             <Link
                                 key={stat.label}
                                 to={stat.to}
-                                className="card p-5 hover:border-sky-300 dark:hover:border-sky-700/60 transition-colors no-underline block"
+                                className="card p-5 hover:border-indigo-300 dark:hover:border-indigo-700 transition-colors no-underline block"
                             >
                                 {content}
                             </Link>
@@ -280,19 +331,19 @@ const FacultyDashboard = () => {
                             <Link
                                 key={item.title}
                                 to={item.to}
-                                className="p-4 rounded-lg border border-slate-200 dark:border-[#292929] bg-slate-50/70 dark:bg-[#181818] hover:border-sky-300 dark:hover:border-sky-700/60 transition-colors no-underline flex flex-col justify-between gap-3"
+                                className="p-4 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 hover:border-indigo-300 dark:hover:border-indigo-700 transition-colors no-underline flex flex-col justify-between gap-3"
                             >
                                 <div className="flex items-start justify-between gap-2">
-                                    <span className="w-9 h-9 rounded-lg bg-white dark:bg-[#222222] border border-slate-200 dark:border-[#292929] text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
+                                    <span className="w-9 h-9 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
                                         <Icon className="w-4 h-4" />
                                     </span>
-                                    <ArrowRight className="w-4 h-4 text-slate-400 dark:text-[#858585] shrink-0" />
+                                    <ArrowRight className="w-4 h-4 text-slate-400 shrink-0" />
                                 </div>
                                 <div>
                                     <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
                                         {item.title}
                                     </h3>
-                                    <p className="text-xs text-slate-500 dark:text-[#858585] mt-1">
+                                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
                                         {item.desc}
                                     </p>
                                 </div>
@@ -302,19 +353,19 @@ const FacultyDashboard = () => {
                 </div>
             </section>
 
-            {/* Existing Campus Issues Management (Live API Data) */}
-            <section id="issues" className="card p-6 scroll-mt-24">
+            {/* Student Complaints Management (Live API Data) */}
+            <section id="student-complaints" className="card p-6 scroll-mt-24">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
                     <div>
                         <h2 className="text-base font-semibold text-slate-900 dark:text-white">
-                            Campus Issues
+                            Student Complaints
                         </h2>
                         <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                            Review and manage reported campus grievances
+                            Review and manage complaints submitted by students
                         </p>
                     </div>
                     <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                        {filteredIssues.length} of {issues.length} records
+                        {filteredIssues.length} of {issues.length} complaints
                     </span>
                 </div>
 
@@ -327,7 +378,7 @@ const FacultyDashboard = () => {
 
                 {issues.length === 0 && !error ? (
                     <div className="py-10 text-center text-sm text-slate-500 dark:text-slate-400">
-                        No campus issues reported yet.
+                        No student complaints submitted yet.
                     </div>
                 ) : (
                     <>
@@ -335,11 +386,11 @@ const FacultyDashboard = () => {
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
                             <input
                                 type="text"
-                                placeholder="Search by title..."
+                                placeholder="Search title, student, roll no..."
                                 value={search}
                                 onChange={(e) => setSearch(e.target.value)}
                                 className="form-input"
-                                aria-label="Search issues by title"
+                                aria-label="Search student complaints"
                             />
                             <select
                                 value={statusFilter}
@@ -382,10 +433,10 @@ const FacultyDashboard = () => {
                         ) : (
                             <>
                                 {/* Desktop Table */}
-                                <div className="hidden lg:block overflow-x-auto border border-slate-200 dark:border-[#292929] rounded-lg">
+                                <div className="hidden lg:block overflow-x-auto border border-slate-200 dark:border-slate-800 rounded-lg">
                                     <table className="w-full text-left border-collapse">
                                         <thead>
-                                            <tr className="bg-slate-50 dark:bg-[#121212] border-b border-slate-200 dark:border-[#292929]">
+                                            <tr className="bg-slate-50 dark:bg-slate-800/70 border-b border-slate-200 dark:border-slate-800">
                                                 <th className="p-3.5 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                                                     Status
                                                 </th>
@@ -425,16 +476,31 @@ const FacultyDashboard = () => {
                                                             {issue.priority}
                                                         </span>
                                                     </td>
-                                                    <td className="p-3.5 font-medium text-sm text-slate-900 dark:text-slate-100 max-w-xs truncate">
-                                                        {issue.title}
+                                                    <td className="p-3.5 max-w-xs">
+                                                        <div className="font-medium text-sm text-slate-900 dark:text-slate-100 truncate">
+                                                            {issue.title}
+                                                        </div>
+                                                        {issue.description && (
+                                                            <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-2 mt-0.5">
+                                                                {issue.description}
+                                                            </p>
+                                                        )}
                                                     </td>
                                                     <td className="p-3.5">
                                                         <div className="text-sm font-medium text-slate-800 dark:text-slate-200">
-                                                            {issue.createdBy?.name}
+                                                            {issue.createdBy?.name || "Student"}
                                                         </div>
-                                                        <div className="text-xs text-slate-400 dark:text-slate-500">
+                                                        <div className="text-xs text-slate-500 dark:text-slate-400">
                                                             {issue.createdBy?.rollNo}
+                                                            {issue.createdBy?.course
+                                                                ? ` · ${issue.createdBy.course}`
+                                                                : ""}
                                                         </div>
+                                                        {issue.createdBy?.email && (
+                                                            <div className="text-[11px] text-slate-400 dark:text-slate-500 truncate max-w-[180px]">
+                                                                {issue.createdBy.email}
+                                                            </div>
+                                                        )}
                                                     </td>
                                                     <td className="p-3.5">
                                                         <span className="badge badge-low">
@@ -445,13 +511,32 @@ const FacultyDashboard = () => {
                                                         {formatDate(issue.createdAt)}
                                                     </td>
                                                     <td className="p-3.5 text-right">
-                                                        <Link
-                                                            to={`/admin/issue/${issue._id}`}
-                                                            className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-sky-600 dark:text-sky-400 bg-sky-50 dark:bg-sky-950/40 rounded-lg hover:bg-sky-100 dark:hover:bg-sky-900/40 transition-colors no-underline"
-                                                        >
-                                                            Manage
-                                                            <ArrowRight className="w-3.5 h-3.5" />
-                                                        </Link>
+                                                        <div className="inline-flex items-center justify-end gap-2">
+                                                            <select
+                                                                aria-label={`Update status for ${issue.title}`}
+                                                                value={issue.status}
+                                                                disabled={updatingIssueId === issue._id}
+                                                                onChange={(e) =>
+                                                                    handleQuickStatusChange(
+                                                                        issue._id,
+                                                                        e.target.value
+                                                                    )
+                                                                }
+                                                                className="text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 px-2 py-1.5 cursor-pointer disabled:opacity-60"
+                                                            >
+                                                                <option value="Open">Open</option>
+                                                                <option value="In Progress">In Progress</option>
+                                                                <option value="Resolved">Resolved</option>
+                                                                <option value="Rejected">Rejected</option>
+                                                            </select>
+                                                            <Link
+                                                                to={`/admin/issue/${issue._id}`}
+                                                                className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/60 rounded-lg hover:bg-indigo-100 dark:hover:bg-indigo-900/60 transition-colors no-underline"
+                                                            >
+                                                                Manage
+                                                                <ArrowRight className="w-3.5 h-3.5" />
+                                                            </Link>
+                                                        </div>
                                                     </td>
                                                 </tr>
                                             ))}
@@ -464,7 +549,7 @@ const FacultyDashboard = () => {
                                     {filteredIssues.map((issue) => (
                                         <div
                                             key={issue._id}
-                                            className="p-4 rounded-lg border border-slate-200 dark:border-[#292929] bg-slate-50/50 dark:bg-[#181818]"
+                                            className="p-4 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30"
                                         >
                                             <div className="flex items-start justify-between gap-3">
                                                 <div className="min-w-0 flex-1">
@@ -479,19 +564,50 @@ const FacultyDashboard = () => {
                                                             {issue.category}
                                                         </span>
                                                     </div>
-                                                    <h3 className="font-semibold text-sm text-slate-900 dark:text-slate-100 truncate">
+                                                    <h3 className="font-semibold text-sm text-slate-900 dark:text-slate-100">
                                                         {issue.title}
                                                     </h3>
-                                                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                                                        {issue.createdBy?.name} · {formatDate(issue.createdAt)}
+                                                    {issue.description && (
+                                                        <p className="text-xs text-slate-600 dark:text-slate-400 line-clamp-2 mt-1">
+                                                            {issue.description}
+                                                        </p>
+                                                    )}
+                                                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-1.5">
+                                                        {issue.createdBy?.name || "Student"}
+                                                        {issue.createdBy?.rollNo
+                                                            ? ` (${issue.createdBy.rollNo})`
+                                                            : ""}{" "}
+                                                        · {formatDate(issue.createdAt)}
                                                     </p>
                                                 </div>
                                                 <Link
                                                     to={`/admin/issue/${issue._id}`}
-                                                    className="shrink-0 px-3 py-2 text-xs font-semibold text-sky-600 dark:text-sky-400 bg-sky-50 dark:bg-sky-950/40 rounded-lg no-underline"
+                                                    className="shrink-0 px-3 py-2 text-xs font-semibold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/60 rounded-lg no-underline"
                                                 >
                                                     Manage
                                                 </Link>
+                                            </div>
+                                            <div className="mt-3 pt-3 border-t border-slate-200/70 dark:border-slate-700/60 flex items-center justify-between gap-2">
+                                                <span className="text-xs text-slate-500 dark:text-slate-400">
+                                                    Update status
+                                                </span>
+                                                <select
+                                                    aria-label={`Update status for ${issue.title}`}
+                                                    value={issue.status}
+                                                    disabled={updatingIssueId === issue._id}
+                                                    onChange={(e) =>
+                                                        handleQuickStatusChange(
+                                                            issue._id,
+                                                            e.target.value
+                                                        )
+                                                    }
+                                                    className="text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 px-2.5 py-1.5 cursor-pointer disabled:opacity-60"
+                                                >
+                                                    <option value="Open">Open</option>
+                                                    <option value="In Progress">In Progress</option>
+                                                    <option value="Resolved">Resolved</option>
+                                                    <option value="Rejected">Rejected</option>
+                                                </select>
                                             </div>
                                         </div>
                                     ))}
