@@ -1,17 +1,15 @@
-import { useContext, useEffect, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { GraduationCap, Menu, X } from "lucide-react";
+import { ChevronDown, GraduationCap, LayoutDashboard, LogOut, Menu, X } from "lucide-react";
 import { AuthContext } from "../context/AuthContext";
-import { getDashboardPath } from "../config/navigation";
+import { getDashboardPath, getRoleLabel } from "../config/navigation";
 import ThemeToggle from "./ThemeToggle";
 import LogoutConfirmDialog from "./LogoutConfirmDialog";
 
 const PUBLIC_NAV_LINKS = [
     { label: "Home", path: "/" },
-    { label: "About", sectionId: "about" },
     { label: "Clubs", path: "/clubs" },
     { label: "Events", path: "/events" },
-    { label: "Campus Life", sectionId: "activities" },
     { label: "Contact", sectionId: "contact" },
 ];
 
@@ -22,12 +20,46 @@ const Navbar = () => {
     const navigate = useNavigate();
     const location = useLocation();
     const [mobileOpen, setMobileOpen] = useState(false);
+    const [userMenuOpen, setUserMenuOpen] = useState(false);
     const [isScrolled, setIsScrolled] = useState(false);
     const [showLogoutDialog, setShowLogoutDialog] = useState(false);
     const [isLoggingOut, setIsLoggingOut] = useState(false);
+    const userMenuRef = useRef(null);
 
     const dashboardPath = getDashboardPath(user?.role);
+    const roleLabel = getRoleLabel(user?.role);
     const isAuthenticated = Boolean(token && user);
+
+    useEffect(() => {
+        setMobileOpen(false);
+        setUserMenuOpen(false);
+    }, [location.pathname, location.hash]);
+
+    useEffect(() => {
+        if (!userMenuOpen) return;
+
+        const handleClickOutside = (event) => {
+            if (
+                userMenuRef.current &&
+                !userMenuRef.current.contains(event.target)
+            ) {
+                setUserMenuOpen(false);
+            }
+        };
+
+        const handleEscape = (event) => {
+            if (event.key === "Escape") {
+                setUserMenuOpen(false);
+            }
+        };
+
+        document.addEventListener("mousedown", handleClickOutside);
+        document.addEventListener("keydown", handleEscape);
+        return () => {
+            document.removeEventListener("mousedown", handleClickOutside);
+            document.removeEventListener("keydown", handleEscape);
+        };
+    }, [userMenuOpen]);
 
     useEffect(() => {
         const onScroll = () => {
@@ -58,23 +90,20 @@ const Navbar = () => {
     const handleNavItemClick = (item) => {
         setMobileOpen(false);
         if (item.path) {
-            navigate(item.path);
-            if (item.path === "/") {
+            if (location.pathname === item.path && !location.hash) {
                 window.scrollTo({ top: 0, behavior: "smooth" });
+            } else {
+                navigate(item.path);
             }
             return;
         }
         if (location.pathname !== "/") {
-            navigate("/");
-            setTimeout(() => {
-                const el = document.getElementById(item.sectionId);
-                if (el) el.scrollIntoView({ behavior: "smooth" });
-            }, 80);
+            navigate(`/#${item.sectionId}`);
             return;
         }
         const el = document.getElementById(item.sectionId);
         if (el) {
-            el.scrollIntoView({ behavior: "smooth" });
+            el.scrollIntoView({ behavior: "smooth", block: "start" });
         }
     };
 
@@ -149,40 +178,72 @@ const Navbar = () => {
                     <div className="hidden lg:flex items-center gap-2.5 shrink-0">
                         <ThemeToggle />
                         {isAuthenticated ? (
-                            <>
-                                <Link
-                                    to={dashboardPath}
-                                    className="btn-primary no-underline text-xs sm:text-sm"
-                                >
-                                    Go to Dashboard
-                                </Link>
+                            <div className="relative" ref={userMenuRef}>
                                 <button
                                     type="button"
-                                    onClick={handleLogout}
-                                    className="btn-secondary text-xs sm:text-sm"
+                                    onClick={() => setUserMenuOpen((prev) => !prev)}
+                                    aria-haspopup="menu"
+                                    aria-expanded={userMenuOpen}
+                                    className="inline-flex items-center gap-2.5 pl-1.5 pr-3 py-1.5 rounded-full border border-[#DCD7CE] dark:border-zinc-700 bg-[#FAF9F6] dark:bg-zinc-800/90 hover:bg-[#EAE7E1] dark:hover:bg-zinc-700/80 text-[#1F1F23] dark:text-zinc-100 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[#6d5bd0] focus-visible:outline-offset-2"
                                 >
-                                    Logout
+                                    <span className="w-7 h-7 rounded-full bg-[#6d5bd0] text-white flex items-center justify-center text-xs font-bold shrink-0">
+                                        {user?.name?.charAt(0)?.toUpperCase() || "U"}
+                                    </span>
+                                    <span className="text-xs sm:text-sm font-semibold max-w-[140px] truncate">
+                                        {user?.name || "Account"}
+                                    </span>
+                                    <ChevronDown
+                                        className={`w-4 h-4 text-zinc-500 dark:text-zinc-400 transition-transform duration-150 ${
+                                            userMenuOpen ? "rotate-180" : ""
+                                        }`}
+                                    />
                                 </button>
-                            </>
+
+                                {userMenuOpen && (
+                                    <div
+                                        role="menu"
+                                        aria-label="User account menu"
+                                        className="absolute right-0 mt-2 w-60 rounded-2xl border border-[#DCD7CE] dark:border-zinc-700/80 bg-[#FAF9F6] dark:bg-[#1a1d28] shadow-xl shadow-zinc-900/12 dark:shadow-black/50 p-2 space-y-1 z-50"
+                                    >
+                                        <div className="px-3 py-2 border-b border-[#DCD7CE]/80 dark:border-zinc-700/60 mb-1">
+                                            <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100 truncate">
+                                                {user?.name || "User"}
+                                            </p>
+                                            <p className="text-xs text-zinc-500 dark:text-zinc-400 truncate">
+                                                {roleLabel}
+                                            </p>
+                                        </div>
+                                        <Link
+                                            to={dashboardPath}
+                                            role="menuitem"
+                                            onClick={() => setUserMenuOpen(false)}
+                                            className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium text-zinc-800 dark:text-zinc-100 hover:bg-[#EAE7E1]/80 dark:hover:bg-zinc-800/80 no-underline transition-colors"
+                                        >
+                                            <LayoutDashboard className="w-4 h-4 text-[#6d5bd0] dark:text-[#a78bfa] shrink-0" />
+                                            <span>My Dashboard</span>
+                                        </Link>
+                                        <button
+                                            type="button"
+                                            role="menuitem"
+                                            onClick={() => {
+                                                setUserMenuOpen(false);
+                                                handleLogout();
+                                            }}
+                                            className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors cursor-pointer"
+                                        >
+                                            <LogOut className="w-4 h-4 shrink-0" />
+                                            <span>Logout</span>
+                                        </button>
+                                    </div>
+                                )}
+                            </div>
                         ) : (
-                            <>
-                                <Link
-                                    to="/login"
-                                    className={`px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold text-[#27272A] dark:text-zinc-200 hover:bg-[#EAE7E1] dark:hover:bg-zinc-800 transition-colors no-underline ${
-                                        location.pathname === "/login"
-                                            ? "bg-[#EAE7E1] dark:bg-zinc-800"
-                                            : ""
-                                    }`}
-                                >
-                                    Login
-                                </Link>
-                                <Link
-                                    to="/register"
-                                    className="inline-flex items-center justify-center min-h-[38px] px-4 py-1.5 rounded-full bg-[#6d5bd0] hover:bg-[#5b48c4] text-white text-xs sm:text-sm font-semibold transition-colors no-underline"
-                                >
-                                    Register
-                                </Link>
-                            </>
+                            <Link
+                                to="/login"
+                                className="inline-flex items-center justify-center min-h-[38px] px-4 py-1.5 rounded-full bg-[#6d5bd0] hover:bg-[#5b48c4] text-white text-xs sm:text-sm font-semibold transition-colors no-underline focus-visible:outline-2 focus-visible:outline-[#8b7ae8] focus-visible:outline-offset-2"
+                            >
+                                Get Started
+                            </Link>
                         )}
                     </div>
 
@@ -209,27 +270,44 @@ const Navbar = () => {
             {/* Mobile / Tablet Drawer */}
             {mobileOpen && (
                 <div
-                    className={`lg:hidden mx-auto mt-2 rounded-2xl border border-[#DCD7CE] dark:border-zinc-800 bg-[#FAF9F6]/95 dark:bg-[#171820]/95 backdrop-blur-md shadow-xl px-4 py-3 space-y-1.5 ${
-                        isScrolled ? "max-w-5xl" : "max-w-7xl mx-3 sm:mx-6"
+                    className={`lg:hidden mt-2 rounded-2xl border border-[#DCD7CE] dark:border-zinc-800 bg-[#FAF9F6]/95 dark:bg-[#171820]/95 backdrop-blur-md shadow-xl px-4 py-3 space-y-1.5 ${
+                        isScrolled
+                            ? "max-w-5xl mx-auto"
+                            : "max-w-7xl mx-3 sm:mx-6 xl:mx-auto"
                     }`}
                 >
                     {isAuthenticated ? (
-                        <>
+                        <div className="space-y-2">
+                            <div className="flex items-center gap-3 px-3 py-2.5 rounded-xl bg-[#EAE7E1]/60 dark:bg-zinc-800/70 border border-[#DCD7CE] dark:border-zinc-700/70">
+                                <span className="w-9 h-9 rounded-full bg-[#6d5bd0] text-white flex items-center justify-center text-xs font-bold shrink-0">
+                                    {user?.name?.charAt(0)?.toUpperCase() || "U"}
+                                </span>
+                                <div className="min-w-0">
+                                    <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100 truncate">
+                                        {user?.name || "User"}
+                                    </p>
+                                    <p className="text-xs text-zinc-500 dark:text-zinc-400 truncate">
+                                        {roleLabel}
+                                    </p>
+                                </div>
+                            </div>
                             <Link
                                 to={dashboardPath}
                                 onClick={() => setMobileOpen(false)}
                                 className="btn-primary w-full no-underline"
                             >
-                                Go to Dashboard
+                                <LayoutDashboard className="w-4 h-4" />
+                                My Dashboard
                             </Link>
                             <button
                                 type="button"
                                 onClick={handleLogout}
-                                className="btn-secondary w-full"
+                                className="w-full flex items-center justify-center gap-2 min-h-[42px] px-4 py-2 rounded-lg border border-red-200 dark:border-red-900/50 text-sm font-semibold text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors cursor-pointer"
                             >
+                                <LogOut className="w-4 h-4" />
                                 Logout
                             </button>
-                        </>
+                        </div>
                     ) : (
                         <>
                             {PUBLIC_NAV_LINKS.map((item) => (
@@ -246,20 +324,13 @@ const Navbar = () => {
                                     {item.label}
                                 </button>
                             ))}
-                            <div className="pt-2 border-t border-stone-200 dark:border-zinc-800 flex flex-col gap-2">
+                            <div className="pt-2 border-t border-stone-200 dark:border-zinc-800">
                                 <Link
                                     to="/login"
                                     onClick={() => setMobileOpen(false)}
-                                    className="btn-secondary w-full no-underline"
+                                    className="w-full inline-flex items-center justify-center min-h-[42px] px-4 py-2 rounded-full bg-[#6d5bd0] hover:bg-[#5b48c4] text-white text-sm font-semibold transition-colors no-underline"
                                 >
-                                    Login
-                                </Link>
-                                <Link
-                                    to="/register"
-                                    onClick={() => setMobileOpen(false)}
-                                    className="btn-primary w-full no-underline"
-                                >
-                                    Register
+                                    Get Started
                                 </Link>
                             </div>
                         </>
