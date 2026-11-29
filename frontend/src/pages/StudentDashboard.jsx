@@ -163,11 +163,7 @@ const StudentDashboard = () => {
                         </Link>
                         <Link
                             to="/student/my-tickets"
-<<<<<<< HEAD
                             className="inline-flex items-center justify-center gap-2 min-h-[42px] px-4 py-2 rounded-lg bg-white/10 dark:bg-[#1f1f1f] text-white border border-white/20 dark:border-[#333333] font-semibold text-sm hover:bg-white/15 dark:hover:bg-[#282828] transition-colors no-underline"
-=======
-                            className="inline-flex items-center justify-center gap-2 min-h-[42px] px-4 py-2 rounded-lg bg-indigo-500/40 text-white border border-indigo-300/40 font-semibold text-sm hover:bg-indigo-500/60 transition-colors no-underline"
->>>>>>> origin/main
                         >
                             <Ticket className="w-4 h-4" />
                             My Tickets
@@ -220,11 +216,7 @@ const StudentDashboard = () => {
                         </div>
                         <Link
                             to="/student/my-tickets"
-<<<<<<< HEAD
                             className="inline-flex items-center gap-1 text-xs font-semibold text-sky-600 dark:text-sky-400 hover:underline no-underline"
-=======
-                            className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline no-underline"
->>>>>>> origin/main
                         >
                             My Tickets
                             <ArrowRight className="w-3.5 h-3.5" />
@@ -232,21 +224,12 @@ const StudentDashboard = () => {
                     </div>
 
                     {upcomingEvents.length === 0 ? (
-<<<<<<< HEAD
                         <div className="flex-1 flex flex-col items-center justify-center text-center py-8 px-4 rounded-lg bg-slate-50 dark:bg-[#121212] border border-dashed border-slate-200 dark:border-[#292929]">
                             <CalendarDays className="w-8 h-8 text-slate-400 dark:text-[#858585] mb-2.5" />
                             <p className="text-sm font-medium text-slate-700 dark:text-slate-200">
                                 No upcoming registered events
                             </p>
                             <p className="text-xs text-slate-500 dark:text-[#858585] mt-1 max-w-xs">
-=======
-                        <div className="flex-1 flex flex-col items-center justify-center text-center py-8 px-4 rounded-lg bg-slate-50 dark:bg-slate-800/40 border border-dashed border-slate-200 dark:border-slate-700">
-                            <CalendarDays className="w-8 h-8 text-slate-400 dark:text-slate-500 mb-2.5" />
-                            <p className="text-sm font-medium text-slate-700 dark:text-slate-200">
-                                No upcoming registered events
-                            </p>
-                            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-xs">
->>>>>>> origin/main
                                 Events you register for will appear here with dates, venues, and ticket access.
                             </p>
                             <Link
@@ -257,20 +240,12 @@ const StudentDashboard = () => {
                             </Link>
                         </div>
                     ) : (
-<<<<<<< HEAD
                         <div className="divide-y divide-slate-100 dark:divide-[#242424] border border-slate-100 dark:border-[#242424] rounded-lg overflow-hidden">
-=======
-                        <div className="divide-y divide-slate-100 dark:divide-slate-800 border border-slate-100 dark:border-slate-800 rounded-lg overflow-hidden">
->>>>>>> origin/main
                             {upcomingEvents.slice(0, 4).map((reg) => (
                                 <Link
                                     key={reg._id}
                                     to={`/events/${reg.event._id}`}
-<<<<<<< HEAD
                                     className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-slate-50 dark:hover:bg-[#1c1c1c] transition-colors no-underline"
-=======
-                                    className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors no-underline"
->>>>>>> origin/main
                                 >
                                     <div className="min-w-0">
                                         <p className="text-sm font-medium text-slate-800 dark:text-slate-100 truncate">
@@ -280,11 +255,7 @@ const StudentDashboard = () => {
                                             {formatDateTime(reg.event.startDateTime)} · {reg.event.venue}
                                         </p>
                                     </div>
-<<<<<<< HEAD
                                     <span className="font-mono text-[11px] font-semibold text-sky-600 dark:text-sky-400 shrink-0">
-=======
-                                    <span className="font-mono text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 shrink-0">
->>>>>>> origin/main
                                         {reg.ticketCode}
                                     </span>
                                 </Link>
@@ -355,20 +326,12 @@ const StudentDashboard = () => {
             <section className="card p-6">
                 <div className="flex items-center justify-between gap-3 mb-4">
                     <div className="flex items-center gap-2.5">
-<<<<<<< HEAD
                         <Bell className="w-5 h-5 text-sky-600 dark:text-sky-400" />
-=======
-                        <Bell className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
->>>>>>> origin/main
                         <div>
                             <h2 className="text-base font-semibold text-slate-900 dark:text-white">
                                 Recent Notifications
                             </h2>
-<<<<<<< HEAD
                             <p className="text-xs text-slate-500 dark:text-[#858585]">
-=======
-                            <p className="text-xs text-slate-500 dark:text-slate-400">
->>>>>>> origin/main
                                 {analytics?.unreadNotificationsCount > 0
                                     ? `${analytics.unreadNotificationsCount} unread`
                                     : "Latest event and club updates"}
@@ -378,24 +341,15 @@ const StudentDashboard = () => {
                 </div>
 
                 {recentNotifications.length === 0 ? (
-<<<<<<< HEAD
                     <div className="py-6 text-center text-sm text-slate-500 dark:text-[#858585]">
                         No notifications yet.
                     </div>
                 ) : (
                     <div className="divide-y divide-slate-100 dark:divide-[#242424] border border-slate-100 dark:border-[#242424] rounded-lg overflow-hidden">
-=======
-                    <div className="py-6 text-center text-sm text-slate-500 dark:text-slate-400">
-                        No notifications yet.
-                    </div>
-                ) : (
-                    <div className="divide-y divide-slate-100 dark:divide-slate-800 border border-slate-100 dark:border-slate-800 rounded-lg overflow-hidden">
->>>>>>> origin/main
                         {recentNotifications.map((notif) => (
                             <Link
                                 key={notif._id}
                                 to={notif.link || "/student/events"}
-<<<<<<< HEAD
                                 className={`flex items-center justify-between gap-4 px-4 py-3 hover:bg-slate-50 dark:hover:bg-[#1c1c1c] transition-colors no-underline ${
                                     notif.read ? "" : "bg-sky-50/40 dark:bg-sky-950/20"
                                 }`}
@@ -409,21 +363,6 @@ const StudentDashboard = () => {
                                     </p>
                                 </div>
                                 <span className="text-xs text-slate-400 dark:text-[#858585] shrink-0">
-=======
-                                className={`flex items-center justify-between gap-4 px-4 py-3 hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors no-underline ${
-                                    notif.read ? "" : "bg-indigo-50/40 dark:bg-indigo-950/20"
-                                }`}
-                            >
-                                <div className="min-w-0">
-                                    <p className="text-sm font-medium text-slate-800 dark:text-slate-100 truncate">
-                                        {notif.title}
-                                    </p>
-                                    <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
-                                        {notif.message}
-                                    </p>
-                                </div>
-                                <span className="text-xs text-slate-400 dark:text-slate-500 shrink-0">
->>>>>>> origin/main
                                     {formatDate(notif.createdAt)}
                                 </span>
                             </Link>
