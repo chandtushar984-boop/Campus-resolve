@@ -1,4 +1,5 @@
 import {
+    AlertCircle,
     BarChart3,
     BookmarkCheck,
     Building2,
@@ -7,6 +8,8 @@ import {
     CheckSquare,
     ClipboardList,
     Compass,
+    FileText,
+    GraduationCap,
     LayoutDashboard,
     Megaphone,
     Ticket,
@@ -54,6 +57,8 @@ export const ROLE_NAVIGATION = {
     student: [
         { label: "Dashboard", path: "/student/dashboard", icon: LayoutDashboard },
         { label: "Explore Events", path: "/student/events", icon: Compass },
+        { label: "Report an Issue", path: "/student/create-issue", icon: AlertCircle },
+        { label: "My Issues", path: "/student/my-issues", icon: FileText },
         { label: "Clubs", path: "/student/clubs", icon: Users },
         { label: "My Clubs", path: "/student/my-clubs", icon: BookmarkCheck },
         { label: "My Tickets", path: "/student/my-tickets", icon: Ticket },
@@ -62,6 +67,8 @@ export const ROLE_NAVIGATION = {
     co_head: clubOrganizerNav,
     faculty: [
         { label: "Dashboard", path: "/faculty/dashboard", icon: LayoutDashboard },
+        { label: "Total Students", path: "/faculty/students", icon: GraduationCap },
+        { label: "Student Complaints", path: "/faculty/dashboard#student-complaints", icon: AlertCircle },
         { label: "Event Approvals", path: "/faculty/approvals", icon: CheckSquare },
         { label: "Clubs & Organizers", path: "/faculty/clubs", icon: Building2 },
         { label: "Events", path: "/faculty/events", icon: CalendarDays },
