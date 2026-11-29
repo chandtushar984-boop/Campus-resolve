@@ -10,6 +10,9 @@ import eventRoutes from "./src/routes/event.routes.js";
 import registrationRoutes from "./src/routes/registration.routes.js";
 import notificationRoutes from "./src/routes/notification.routes.js";
 import analyticsRoutes from "./src/routes/analytics.routes.js";
+import { ensureAdminAccount } from "./src/utils/seedAdmin.js";
+import { ensureDemoStudentAccount } from "./src/utils/seedDemoStudent.js";
+import { ensureDemoAdminAccount } from "./src/utils/seedDemoAdmin.js";
 
 dotenv.config();
 
@@ -34,8 +37,15 @@ app.use("/api/analytics", analyticsRoutes);
 
 const port = process.env.PORT || 4000;
 
-connectDB();
+const startServer = async () => {
+    await connectDB();
+    await ensureAdminAccount();
+    await ensureDemoStudentAccount();
+    await ensureDemoAdminAccount();
 
-app.listen(port, () => {
-    console.log(`Server has started on port: ${port}`);
-});
+    app.listen(port, () => {
+        console.log(`Server has started on port: ${port}`);
+    });
+};
+
+startServer();

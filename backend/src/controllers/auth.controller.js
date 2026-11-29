@@ -1,10 +1,11 @@
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import User from "../models/user.model.js";
+import { isFacultyRole } from "../middleware/role.middleware.js";
 
 const STUDENT_EMAIL_REGEX = /^\d{10}@krmu\.edu\.in$/;
 const ROLL_NO_REGEX = /^\d{10}$/;
-const DEMO_ROLES = ["student", "club_head", "co_head", "faculty"];
+const DEMO_ROLES = ["student", "admin"];
 
 const sanitizeUser = (user) => ({
     _id: user._id,
@@ -24,6 +25,7 @@ const signUserToken = (user) =>
             userId: user._id,
             role: user.role,
             managedClub: user.managedClub?._id || user.managedClub || null,
+            isDemo: Boolean(user.isDemo),
         },
         process.env.JWT_SECRET,
         { expiresIn: "3d" }
@@ -90,20 +92,29 @@ const registerUser = async (req, res) => {
 
         const hashPassword = await bcrypt.hash(password, 10);
 
+        const normalizedCourse =
+            String(course).trim() === "B.Tech Cyber Security"
+                ? "B.Tech CSE (Cyber Security)"
+                : String(course).trim();
+
         // Public registration always creates a student account
-        await User.create({
+        const createdUser = await User.create({
             name: String(name).trim(),
             email: normalizedEmail,
             password: hashPassword,
             rollNo: normalizedRollNo,
-            course: String(course).trim(),
+            course: normalizedCourse,
             semester: String(semester).trim(),
             role: "student",
         });
 
+        const token = signUserToken(createdUser);
+
         return res.status(201).json({
             success: true,
             message: "User registered successfully...",
+            token,
+            user: sanitizeUser(createdUser),
         });
     } catch (error) {
         return res.status(500).json({
@@ -115,7 +126,7 @@ const registerUser = async (req, res) => {
 
 const loginUser = async (req, res) => {
     try {
-        const { email, password } = req.body;
+        const { email, password, loginAs } = req.body;
 
         if (!email || !password) {
             return res.status(400).json({
@@ -143,6 +154,13 @@ const loginUser = async (req, res) => {
             return res.status(401).json({
                 success: false,
                 message: "Invalid email or password",
+            });
+        }
+
+        if (loginAs === "admin" && !isFacultyRole(user.role)) {
+            return res.status(403).json({
+                success: false,
+                message: "Access denied. Admin account required.",
             });
         }
 
@@ -184,15 +202,18 @@ const demoLogin = async (req, res) => {
             });
         }
 
-        const demoUser = await User.findOne({ role, isDemo: true }).populate(
-            "managedClub",
-            "name category logo"
-        );
+        const roleQuery =
+            role === "admin" ? { $in: ["admin", "faculty"] } : role;
+
+        const demoUser = await User.findOne({
+            role: roleQuery,
+            isDemo: true,
+        }).populate("managedClub", "name category logo");
 
         if (!demoUser) {
             return res.status(404).json({
                 success: false,
-                message: "Demo account not seeded. Run the demo seed script first.",
+                message: "Demo account is currently unavailable. Please try again later.",
             });
         }
 
@@ -205,6 +226,7 @@ const demoLogin = async (req, res) => {
             user: sanitizeUser(demoUser),
         });
     } catch (error) {
+        console.error("Error in demoLogin:", error);
         return res.status(500).json({
             success: false,
             message: "Internal Server Error",

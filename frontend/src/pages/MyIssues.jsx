@@ -103,7 +103,7 @@ const MyIssues = () => {
                                         <td className="p-4 text-right">
                                             <Link
                                                 to={`/student/issue/${issue._id}`}
-                                                className="inline-flex items-center gap-1 px-3 py-1.5 text-sm font-semibold text-sky-600 dark:text-sky-400 bg-sky-50 dark:bg-sky-950/40 rounded-lg hover:bg-sky-100 dark:hover:bg-sky-900/40 transition-colors no-underline"
+                                                className="inline-flex items-center gap-1 px-3 py-1.5 text-sm font-semibold text-indigo-600 bg-indigo-50 rounded-lg hover:bg-indigo-100 transition-colors no-underline"
                                             >
                                                 View &rarr;
                                             </Link>
@@ -133,7 +133,7 @@ const MyIssues = () => {
                                     </div>
                                     <Link
                                         to={`/student/issue/${issue._id}`}
-                                        className="shrink-0 px-4 py-2 text-sm font-semibold text-sky-600 dark:text-sky-400 bg-sky-50 dark:bg-sky-950/40 rounded-lg hover:bg-sky-100 dark:hover:bg-sky-900/40 transition-colors no-underline"
+                                        className="shrink-0 px-4 py-2 text-sm font-semibold text-indigo-600 bg-indigo-50 rounded-lg hover:bg-indigo-100 transition-colors no-underline"
                                     >
                                         View
                                     </Link>

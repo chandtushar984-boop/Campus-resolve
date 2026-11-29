@@ -341,17 +341,20 @@ const ClubDetails = () => {
                             <img
                                 src={club.logo}
                                 alt={club.name}
-                                className="w-16 h-16 rounded-xl object-cover border border-slate-200 dark:border-[#292929] shrink-0"
+                                onError={(e) => {
+                                    e.currentTarget.style.display = "none";
+                                }}
+                                className="w-16 h-16 rounded-xl object-cover border border-slate-200 dark:border-slate-700 shrink-0"
                             />
                         ) : (
-                            <div className="w-16 h-16 rounded-xl bg-sky-50 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400 flex items-center justify-center font-bold text-2xl shrink-0">
+                            <div className="w-16 h-16 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-bold text-2xl shrink-0">
                                 {club.name?.charAt(0)?.toUpperCase()}
                             </div>
                         )}
                         <div className="min-w-0">
                             <div className="flex flex-wrap items-center gap-2 mb-1.5">
                                 <h1 className="page-title">{club.name}</h1>
-                                <span className="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-sky-50 dark:bg-sky-950/40 text-sky-700 dark:text-sky-300">
+                                <span className="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300">
                                     {club.category}
                                 </span>
                             </div>
@@ -418,7 +421,7 @@ const ClubDetails = () => {
                 {canManageThisClub && isEditing && (
                     <form
                         onSubmit={handleSaveEdit}
-                        className="mt-6 pt-6 border-t border-slate-200 dark:border-[#292929] space-y-4"
+                        className="mt-6 pt-6 border-t border-slate-200 dark:border-slate-800 space-y-4"
                     >
                         <h2 className="text-base font-semibold text-slate-900 dark:text-white">
                             Edit Club Profile
@@ -513,7 +516,7 @@ const ClubDetails = () => {
 
                 {/* Faculty: Assign Club Head & Co-Head */}
                 {isFaculty && (
-                    <div className="mt-6 pt-6 border-t border-slate-200 dark:border-[#292929] grid grid-cols-1 lg:grid-cols-2 gap-4">
+                    <div className="mt-6 pt-6 border-t border-slate-200 dark:border-slate-800 grid grid-cols-1 lg:grid-cols-2 gap-4">
                         <form
                             onSubmit={handleAssignHead}
                             className="flex flex-col sm:flex-row sm:items-end gap-3"
@@ -593,7 +596,7 @@ const ClubDetails = () => {
                 <section className="lg:col-span-2 card p-6 space-y-4">
                     <div className="flex flex-wrap items-center justify-between gap-3">
                         <div className="flex items-center gap-2.5">
-                            <Megaphone className="w-5 h-5 text-sky-600 dark:text-sky-400" />
+                            <Megaphone className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
                             <h2 className="text-base font-semibold text-slate-900 dark:text-white">
                                 Club Announcements
                             </h2>
@@ -613,7 +616,7 @@ const ClubDetails = () => {
                     {canManageThisClub && showAnnForm && (
                         <form
                             onSubmit={handleCreateAnnouncement}
-                            className="p-4 rounded-lg bg-slate-50 dark:bg-[#121212] border border-slate-200 dark:border-[#292929] space-y-3"
+                            className="p-4 rounded-lg bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 space-y-3"
                         >
                             <div>
                                 <label htmlFor="ann-title" className="form-label">
@@ -671,7 +674,7 @@ const ClubDetails = () => {
                     )}
 
                     {announcementsRestricted ? (
-                        <div className="p-6 rounded-lg bg-slate-50 dark:bg-[#121212] border border-dashed border-slate-200 dark:border-[#292929] text-center">
+                        <div className="p-6 rounded-lg bg-slate-50 dark:bg-slate-800/40 border border-dashed border-slate-200 dark:border-slate-700 text-center">
                             <p className="text-sm font-medium text-slate-700 dark:text-slate-200">
                                 Members-only announcements
                             </p>
@@ -688,7 +691,7 @@ const ClubDetails = () => {
                             {announcements.map((ann) => (
                                 <article
                                     key={ann._id}
-                                    className="p-4 rounded-lg border border-slate-200 dark:border-[#292929] bg-slate-50/60 dark:bg-[#121212]"
+                                    className="p-4 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/30"
                                 >
                                     <div className="flex items-start justify-between gap-3">
                                         <div className="min-w-0">
@@ -749,7 +752,7 @@ const ClubDetails = () => {
                 <section className="card p-6 space-y-4">
                     <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2">
-                            <Users className="w-5 h-5 text-sky-600 dark:text-sky-400" />
+                            <Users className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
                             <h2 className="text-base font-semibold text-slate-900 dark:text-white">
                                 Members ({members.length})
                             </h2>
@@ -757,21 +760,21 @@ const ClubDetails = () => {
                     </div>
 
                     {members.length === 0 ? (
-                        <p className="text-sm text-slate-500 dark:text-[#858585] py-6 text-center">
+                        <p className="text-sm text-slate-500 dark:text-slate-400 py-6 text-center">
                             No members have joined yet.
                         </p>
                     ) : (
-                        <ul className="divide-y divide-slate-100 dark:divide-[#242424] max-h-96 overflow-y-auto">
+                        <ul className="divide-y divide-slate-100 dark:divide-slate-800 max-h-96 overflow-y-auto">
                             {members.map((m) => (
                                 <li
                                     key={m._id}
                                     className="py-2.5 flex items-center justify-between gap-3"
                                 >
                                     <div className="min-w-0">
-                                        <p className="text-sm font-medium text-slate-900 dark:text-white truncate">
+                                        <p className="text-sm font-medium text-slate-800 dark:text-slate-100 truncate">
                                             {m.user?.name}
                                         </p>
-                                        <p className="text-xs text-slate-500 dark:text-[#858585] truncate">
+                                        <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
                                             {m.user?.course || m.user?.email}
                                             {m.user?.rollNo ? ` · ${m.user.rollNo}` : ""}
                                         </p>
@@ -779,10 +782,10 @@ const ClubDetails = () => {
                                     <span
                                         className={`px-2 py-0.5 text-[11px] font-semibold rounded-full shrink-0 ${
                                             m.role === "head"
-                                                ? "bg-sky-50 dark:bg-sky-950/40 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800/40"
+                                                ? "bg-indigo-100 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300"
                                                 : m.role === "co_head"
-                                                  ? "bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-300 border border-teal-200 dark:border-teal-800/40"
-                                                  : "bg-slate-100 dark:bg-[#222222] text-slate-600 dark:text-[#b3b3b3]"
+                                                  ? "bg-violet-100 dark:bg-violet-950/60 text-violet-700 dark:text-violet-300"
+                                                  : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300"
                                         }`}
                                     >
                                         {m.role === "head"

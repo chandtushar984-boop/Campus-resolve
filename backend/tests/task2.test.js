@@ -3,7 +3,11 @@ import assert from "node:assert/strict";
 import mongoose from "mongoose";
 
 import { authorizeRoles, isFacultyRole } from "../src/middleware/role.middleware.js";
-import { registerUser, demoLogin } from "../src/controllers/auth.controller.js";
+import { registerUser, loginUser, demoLogin } from "../src/controllers/auth.controller.js";
+import bcrypt from "bcrypt";
+import { ensureAdminAccount } from "../src/utils/seedAdmin.js";
+import { ensureDemoStudentAccount } from "../src/utils/seedDemoStudent.js";
+import { ensureDemoAdminAccount } from "../src/utils/seedDemoAdmin.js";
 import {
     createClub,
     updateClub,
@@ -69,10 +73,13 @@ test("isFacultyRole & authorizeRoles enforce role permissions", () => {
 test("registerUser validates university email and forces student role", async (t) => {
     const origFindOne = User.findOne;
     const origCreate = User.create;
+    const origSecret = process.env.JWT_SECRET;
     t.after(() => {
         User.findOne = origFindOne;
         User.create = origCreate;
+        process.env.JWT_SECRET = origSecret;
     });
+    process.env.JWT_SECRET = "test-secret";
 
     // Reject mismatched email & rollNo
     const resBad = createMockRes();
@@ -96,7 +103,7 @@ test("registerUser validates university email and forces student role", async (t
     User.findOne = async () => null;
     User.create = async (data) => {
         createdPayload = data;
-        return data;
+        return { _id: "507f1f77bcf86cd799439011", ...data };
     };
 
     const resOk = createMockRes();
@@ -116,6 +123,9 @@ test("registerUser validates university email and forces student role", async (t
     );
     assert.equal(resOk.statusCode, 201);
     assert.equal(createdPayload.role, "student");
+    assert.equal(typeof resOk.body.token, "string");
+    assert.ok(resOk.body.token.length > 0);
+    assert.equal(resOk.body.user.role, "student");
 });
 
 test("demoLogin respects environment gating and queries only isDemo accounts", async (t) => {
@@ -140,9 +150,11 @@ test("demoLogin respects environment gating and queries only isDemo accounts", a
     assert.equal(resDisabled.statusCode, 403);
 
     process.env.ENABLE_DEMO_LOGIN = "true";
-    const resInvalidRole = createMockRes();
-    await demoLogin({ body: { role: "admin" } }, resInvalidRole);
-    assert.equal(resInvalidRole.statusCode, 400);
+    for (const blockedRole of ["faculty", "club_head", "co_head"]) {
+        const resInvalidRole = createMockRes();
+        await demoLogin({ body: { role: blockedRole } }, resInvalidRole);
+        assert.equal(resInvalidRole.statusCode, 400);
+    }
 
     let capturedQuery = null;
     User.findOne = (query) => {
@@ -163,6 +175,209 @@ test("demoLogin respects environment gating and queries only isDemo accounts", a
     assert.equal(resOk.statusCode, 200);
     assert.deepEqual(capturedQuery, { role: "student", isDemo: true });
     assert.ok(resOk.body.token);
+
+    const resAdminDemo = createMockRes();
+    await demoLogin({ body: { role: "admin" } }, resAdminDemo);
+    assert.equal(resAdminDemo.statusCode, 200);
+    assert.deepEqual(capturedQuery, {
+        role: { $in: ["admin", "faculty"] },
+        isDemo: true,
+    });
+    assert.ok(resAdminDemo.body.token);
+});
+
+test("ensureAdminAccount seeds admin from env idempotently without duplicates", async (t) => {
+    const origFindOne = User.findOne;
+    const origCreate = User.create;
+    const origEmail = process.env.ADMIN_EMAIL;
+    const origPass = process.env.ADMIN_PASSWORD;
+
+    t.after(() => {
+        User.findOne = origFindOne;
+        User.create = origCreate;
+        process.env.ADMIN_EMAIL = origEmail;
+        process.env.ADMIN_PASSWORD = origPass;
+    });
+
+    delete process.env.ADMIN_EMAIL;
+    delete process.env.ADMIN_PASSWORD;
+    const skipped = await ensureAdminAccount();
+    assert.equal(skipped.status, "skipped");
+
+    process.env.ADMIN_EMAIL = "admin@krmu.edu.in";
+    process.env.ADMIN_PASSWORD = "TestAdminPassword!123";
+
+    let created = null;
+    User.findOne = async () => null;
+    User.create = async (payload) => {
+        created = payload;
+        return payload;
+    };
+
+    const firstRun = await ensureAdminAccount();
+    assert.equal(firstRun.status, "created");
+    assert.equal(created.role, "admin");
+    assert.equal(created.email, "admin@krmu.edu.in");
+    assert.notEqual(created.password, "TestAdminPassword!123");
+
+    let createCalledOnSecondRun = false;
+    User.findOne = async () => ({ email: "admin@krmu.edu.in", role: "admin" });
+    User.create = async () => {
+        createCalledOnSecondRun = true;
+    };
+
+    const secondRun = await ensureAdminAccount();
+    assert.equal(secondRun.status, "exists");
+    assert.equal(createCalledOnSecondRun, false);
+});
+
+test("loginUser rejects student credentials when loginAs is admin and allows admin", async (t) => {
+    const origFindOne = User.findOne;
+    const origSecret = process.env.JWT_SECRET;
+    t.after(() => {
+        User.findOne = origFindOne;
+        process.env.JWT_SECRET = origSecret;
+    });
+    process.env.JWT_SECRET = "test-secret";
+
+    const hashedPassword = await bcrypt.hash("password123", 10);
+
+    User.findOne = () => ({
+        populate: async () => ({
+            _id: new mongoose.Types.ObjectId(),
+            name: "Student User",
+            email: "2301010001@krmu.edu.in",
+            password: hashedPassword,
+            role: "student",
+        }),
+    });
+
+    const studentAsAdminRes = createMockRes();
+    await loginUser(
+        {
+            body: {
+                email: "2301010001@krmu.edu.in",
+                password: "password123",
+                loginAs: "admin",
+            },
+        },
+        studentAsAdminRes
+    );
+    assert.equal(studentAsAdminRes.statusCode, 403);
+
+    const badPassRes = createMockRes();
+    await loginUser(
+        {
+            body: {
+                email: "2301010001@krmu.edu.in",
+                password: "wrongpassword",
+                loginAs: "student",
+            },
+        },
+        badPassRes
+    );
+    assert.equal(badPassRes.statusCode, 401);
+
+    User.findOne = () => ({
+        populate: async () => ({
+            _id: new mongoose.Types.ObjectId(),
+            name: "Admin User",
+            email: "admin@krmu.edu.in",
+            password: hashedPassword,
+            role: "admin",
+        }),
+    });
+
+    const adminOkRes = createMockRes();
+    await loginUser(
+        {
+            body: {
+                email: "admin@krmu.edu.in",
+                password: "password123",
+                loginAs: "admin",
+            },
+        },
+        adminOkRes
+    );
+    assert.equal(adminOkRes.statusCode, 200);
+    assert.ok(adminOkRes.body.token);
+    assert.equal(adminOkRes.body.user.role, "admin");
+});
+
+test("ensureDemoStudentAccount initializes demo student once without duplicates", async (t) => {
+    const origFindOne = User.findOne;
+    const origCreate = User.create;
+
+    t.after(() => {
+        User.findOne = origFindOne;
+        User.create = origCreate;
+    });
+
+    let created = null;
+    User.findOne = async () => null;
+    User.create = async (payload) => {
+        created = payload;
+        return payload;
+    };
+
+    const firstRun = await ensureDemoStudentAccount();
+    assert.equal(firstRun.status, "created");
+    assert.equal(created.role, "student");
+    assert.equal(created.isDemo, true);
+    assert.equal(created.email, "2301010099@krmu.edu.in");
+    assert.notEqual(created.password, "DemoStudent@123");
+
+    let createCalledAgain = false;
+    User.findOne = async () => ({
+        email: "2301010099@krmu.edu.in",
+        role: "student",
+        isDemo: true,
+    });
+    User.create = async () => {
+        createCalledAgain = true;
+    };
+
+    const secondRun = await ensureDemoStudentAccount();
+    assert.equal(secondRun.status, "exists");
+    assert.equal(createCalledAgain, false);
+});
+
+test("ensureDemoAdminAccount initializes demo admin once without duplicates", async (t) => {
+    const origFindOne = User.findOne;
+    const origCreate = User.create;
+
+    t.after(() => {
+        User.findOne = origFindOne;
+        User.create = origCreate;
+    });
+
+    let created = null;
+    User.findOne = async () => null;
+    User.create = async (payload) => {
+        created = payload;
+        return payload;
+    };
+
+    const firstRun = await ensureDemoAdminAccount();
+    assert.equal(firstRun.status, "created");
+    assert.equal(created.role, "admin");
+    assert.equal(created.isDemo, true);
+    assert.equal(created.email, "admin.demo@krmu.edu.in");
+    assert.notEqual(created.password, "DemoAdmin@123");
+
+    let createCalledAgain = false;
+    User.findOne = async () => ({
+        email: "admin.demo@krmu.edu.in",
+        role: "admin",
+        isDemo: true,
+    });
+    User.create = async () => {
+        createCalledAgain = true;
+    };
+
+    const secondRun = await ensureDemoAdminAccount();
+    assert.equal(secondRun.status, "exists");
+    assert.equal(createCalledAgain, false);
 });
 
 test("updateClub enforces assigned Club Head ownership", async (t) => {

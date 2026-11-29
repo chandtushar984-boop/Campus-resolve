@@ -118,8 +118,8 @@ const EventApprovals = () => {
                             onClick={() => setStatusFilter(tab)}
                             className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                                 statusFilter === tab
-                                    ? "bg-sky-600 text-white shadow-xs"
-                                    : "bg-slate-100 dark:bg-[#1f1f1f] text-slate-700 dark:text-[#b3b3b3] hover:bg-slate-200 dark:hover:bg-[#282828] border border-transparent dark:border-[#292929]"
+                                    ? "bg-indigo-600 text-white"
+                                    : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700"
                             }`}
                         >
                             {tab}
@@ -167,7 +167,7 @@ const EventApprovals = () => {
                                         <span className={`badge ${getStatusBadge(event.approvalStatus)}`}>
                                             {event.approvalStatus}
                                         </span>
-                                        <span className="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-sky-50 dark:bg-sky-950/40 text-sky-700 dark:text-sky-300">
+                                        <span className="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300">
                                             {event.category}
                                         </span>
                                         <span className="text-xs font-medium text-slate-600 dark:text-slate-300">
@@ -255,7 +255,7 @@ const EventApprovals = () => {
                             {rejectingId === event._id && (
                                 <form
                                     onSubmit={(e) => handleRejectSubmit(e, event._id)}
-                                    className="p-4 rounded-lg bg-slate-50 dark:bg-[#121212] border border-slate-200 dark:border-[#292929] space-y-3"
+                                    className="p-4 rounded-lg bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 space-y-3"
                                 >
                                     <label
                                         htmlFor={`reject-${event._id}`}

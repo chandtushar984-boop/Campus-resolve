@@ -4,9 +4,9 @@ const NotFound = () => {
     const navigate = useNavigate();
 
     return (
-        <div className="min-h-[calc(100vh-130px)] flex items-center justify-center p-4 bg-slate-50 dark:bg-[#090909]">
+        <div className="min-h-[calc(100vh-130px)] flex items-center justify-center p-4 bg-slate-50 dark:bg-slate-950">
             <div className="text-center max-w-md">
-                <div className="text-7xl sm:text-8xl font-black text-slate-200 dark:text-[#222222] mb-4 leading-none">
+                <div className="text-7xl sm:text-8xl font-black text-indigo-100 dark:text-indigo-950 mb-4 leading-none">
                     404
                 </div>
                 <h1 className="text-2xl font-bold text-slate-900 dark:text-white mb-3">

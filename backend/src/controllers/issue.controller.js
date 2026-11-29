@@ -1,5 +1,6 @@
 import mongoose from "mongoose";
 import Issue from "../models/issue.model.js";
+import { isFacultyRole } from "../middleware/role.middleware.js";
 
 // Helper — validates a MongoDB ObjectId and sends 400 if invalid
 const isValidId = (id, res) => {
@@ -8,6 +9,24 @@ const isValidId = (id, res) => {
         return false;
     }
     return true;
+};
+
+// Redacts real student personal details when viewed from a Demo Admin session
+const redactStudentInfoForDemo = (issueDoc) => {
+    const issue =
+        typeof issueDoc?.toObject === "function"
+            ? issueDoc.toObject()
+            : { ...issueDoc };
+    if (issue.createdBy && !issue.createdBy.isDemo) {
+        issue.createdBy = {
+            _id: issue.createdBy._id,
+            name: "Student (Demo Redacted)",
+            rollNo: "REDACTED",
+            course: issue.createdBy.course,
+            semester: issue.createdBy.semester,
+        };
+    }
+    return issue;
 };
 
 const createIssue = async (req, res) => {
@@ -73,7 +92,7 @@ const getIssueById = async (req, res) => {
         // find Issue
         const issue = await Issue.findById(id).populate(
             "createdBy",
-            "name email rollNo course semester",
+            "name email rollNo course semester isDemo",
         );
 
         if (!issue) {
@@ -85,7 +104,7 @@ const getIssueById = async (req, res) => {
 
         // ownership check: student can only view their own issue
         if (
-            req.user.role !== "admin" &&
+            !isFacultyRole(req.user.role) &&
             issue.createdBy._id.toString() !== req.user.userId
         ) {
             return res.status(403).json({
@@ -94,9 +113,13 @@ const getIssueById = async (req, res) => {
             });
         }
 
+        const safeIssue = req.user?.isDemo
+            ? redactStudentInfoForDemo(issue)
+            : issue;
+
         return res.status(200).json({
             success: true,
-            issue,
+            issue: safeIssue,
         });
     } catch (error) {
         console.error("Error in getIssueById:", error);
@@ -219,14 +242,18 @@ const getAllIssues = async (req, res) => {
     try {
         const issues = await Issue.find({}).populate(
             "createdBy",
-            "name email rollNo course semester",
+            "name email rollNo course semester isDemo",
         )
-        .sort({ createdAt: -1}); // yaha populate bhot power hai without populate createdby me admin ko sirf objectId show hoti, but with populate id, name ,email and rollNo course and semester ye sab show hoga
+        .sort({ createdAt: -1});
+
+        const safeIssues = req.user?.isDemo
+            ? issues.map(redactStudentInfoForDemo)
+            : issues;
 
         return res.status(200).json({
             success: true,
-            count: issues.length,
-            issues,
+            count: safeIssues.length,
+            issues: safeIssues,
         });
     } catch (error) {
         console.error("Error in getAllIssues:", error);

@@ -2,6 +2,7 @@ import express from "express";
 import {
     getClubHeadAnalytics,
     getFacultyAnalytics,
+    getRegisteredStudents,
     getStudentAnalytics,
 } from "../controllers/analytics.controller.js";
 import { auth } from "../middleware/auth.middleware.js";
@@ -21,6 +22,12 @@ router.get(
     auth,
     authorizeRoles("faculty", "admin"),
     getFacultyAnalytics
+);
+router.get(
+    "/faculty/students",
+    auth,
+    authorizeRoles("faculty", "admin"),
+    getRegisteredStudents
 );
 
 export default router;

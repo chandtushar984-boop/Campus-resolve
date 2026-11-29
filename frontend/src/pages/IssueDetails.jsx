@@ -9,11 +9,11 @@ const categories = ["Attendance", "Fine", "Result", "Network", "Portal", "Infras
 
 const getStatusColor = (status) => {
     switch (status) {
-        case "Open": return "bg-amber-100 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300";
-        case "In Progress": return "bg-sky-100 text-sky-800 dark:bg-sky-950/40 dark:text-sky-300";
-        case "Resolved": return "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300";
-        case "Rejected": return "bg-rose-100 text-rose-800 dark:bg-rose-950/40 dark:text-rose-300";
-        default: return "bg-slate-100 text-slate-800 dark:bg-[#222222] dark:text-[#b3b3b3]";
+        case "Open": return "bg-amber-100 text-amber-800";
+        case "In Progress": return "bg-blue-100 text-blue-800";
+        case "Resolved": return "bg-emerald-100 text-emerald-800";
+        case "Rejected": return "bg-red-100 text-red-800";
+        default: return "bg-slate-100 text-slate-800";
     }
 };
 
@@ -98,9 +98,9 @@ const IssueDetails = () => {
             <div className="flex items-center gap-3 mb-8 flex-wrap">
                 <button 
                     onClick={() => navigate(-1)} 
-                    className="w-9 h-9 rounded-lg border border-slate-200 dark:border-[#292929] bg-white dark:bg-[#181818] flex items-center justify-center hover:bg-slate-50 dark:hover:bg-[#222222] transition-colors shrink-0"
+                    className="w-9 h-9 rounded-lg border border-slate-200 bg-white flex items-center justify-center hover:bg-slate-50 transition-colors shrink-0"
                 >
-                    <svg className="w-4 h-4 text-slate-600 dark:text-[#b3b3b3]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg className="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
                     </svg>
                 </button>
@@ -153,23 +153,23 @@ const IssueDetails = () => {
                 </div>
 
                 {issue.adminRemark && (
-                    <div className="p-4 bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900/40 rounded-xl">
-                        <p className="text-xs font-semibold text-amber-700 dark:text-amber-300 uppercase tracking-wide mb-1">Admin Remark</p>
-                        <p className="text-sm text-amber-800 dark:text-amber-200">{issue.adminRemark}</p>
+                    <div className="p-4 bg-amber-50 border border-amber-200 rounded-xl">
+                        <p className="text-xs font-semibold text-amber-700 uppercase tracking-wide mb-1">Admin Remark</p>
+                        <p className="text-sm text-amber-800">{issue.adminRemark}</p>
                     </div>
                 )}
 
                 {issue.assignedDepartment && (
                     <div className="flex items-center gap-2">
-                        <span className="text-xs text-slate-500 dark:text-[#858585] font-medium">Assigned to:</span>
-                        <span className="text-xs font-semibold text-slate-700 dark:text-white bg-slate-100 dark:bg-[#242424] px-2 py-0.5 rounded-full">
+                        <span className="text-xs text-slate-500 font-medium">Assigned to:</span>
+                        <span className="text-xs font-semibold text-slate-700 bg-slate-100 px-2 py-0.5 rounded-full">
                             {issue.assignedDepartment}
                         </span>
                     </div>
                 )}
 
                 {isOpen ? (
-                    <div className="flex gap-3 pt-4 border-t border-slate-100 dark:border-[#292929]">
+                    <div className="flex gap-3 pt-4 border-t border-slate-100">
                         <button onClick={handleDelete} className="btn-danger flex-1 py-3 text-sm">
                             Delete
                         </button>
@@ -178,9 +178,9 @@ const IssueDetails = () => {
                         </button>
                     </div>
                 ) : (
-                    <div className="pt-4 border-t border-slate-100 dark:border-[#292929]">
-                        <p className="text-sm text-slate-500 dark:text-[#858585] text-center">
-                            This issue is <span className="font-semibold text-slate-700 dark:text-white">{issue.status}</span> — editing is locked.
+                    <div className="pt-4 border-t border-slate-100">
+                        <p className="text-sm text-slate-500 text-center">
+                            This issue is <span className="font-semibold text-slate-700">{issue.status}</span> — editing is locked.
                         </p>
                     </div>
                 )}

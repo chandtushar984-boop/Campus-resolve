@@ -92,10 +92,13 @@ const MyClubs = () => {
                                         <img
                                             src={club.logo}
                                             alt={club.name}
-                                            className="w-11 h-11 rounded-lg object-cover border border-slate-200 dark:border-[#292929] shrink-0"
+                                            onError={(e) => {
+                                                e.currentTarget.style.display = "none";
+                                            }}
+                                            className="w-11 h-11 rounded-lg object-cover border border-slate-200 dark:border-slate-700 shrink-0"
                                         />
                                     ) : (
-                                        <div className="w-11 h-11 rounded-lg bg-sky-50 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400 flex items-center justify-center font-bold text-sm shrink-0">
+                                        <div className="w-11 h-11 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-bold text-sm shrink-0">
                                             {club.name?.charAt(0)?.toUpperCase()}
                                         </div>
                                     )}
@@ -103,7 +106,7 @@ const MyClubs = () => {
                                         <h2 className="font-semibold text-slate-900 dark:text-white text-base truncate">
                                             {club.name}
                                         </h2>
-                                        <span className="inline-block mt-1 px-2 py-0.5 text-[11px] font-semibold rounded-full bg-sky-50 dark:bg-sky-950/40 text-sky-700 dark:text-sky-300">
+                                        <span className="inline-block mt-1 px-2 py-0.5 text-[11px] font-semibold rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300">
                                             {club.category}
                                         </span>
                                     </div>
@@ -114,7 +117,7 @@ const MyClubs = () => {
                                 </p>
                             </div>
 
-                            <div className="space-y-3 pt-3 border-t border-slate-100 dark:border-[#292929]">
+                            <div className="space-y-3 pt-3 border-t border-slate-100 dark:border-slate-800">
                                 <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
                                     <span className="inline-flex items-center gap-1.5">
                                         <Users className="w-3.5 h-3.5" />

@@ -247,7 +247,10 @@ const EventDetails = () => {
                     <img
                         src={poster}
                         alt={event.title}
-                        className="w-full max-h-80 object-cover border-b border-slate-200 dark:border-[#292929]"
+                        onError={(e) => {
+                            e.currentTarget.style.display = "none";
+                        }}
+                        className="w-full max-h-80 object-cover border-b border-slate-200 dark:border-slate-800"
                     />
                 )}
 
@@ -258,7 +261,7 @@ const EventDetails = () => {
                                 <span className={`badge ${getStatusBadge(event.approvalStatus)}`}>
                                     {event.approvalStatus}
                                 </span>
-                                <span className="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-sky-50 dark:bg-sky-950/40 text-sky-700 dark:text-sky-300">
+                                <span className="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300">
                                     {event.category}
                                 </span>
                                 {event.approvalStatus === "Approved" && (
@@ -428,7 +431,7 @@ const EventDetails = () => {
                     {isFaculty && showRejectBox && (
                         <form
                             onSubmit={handleReject}
-                            className="p-4 rounded-lg bg-slate-50 dark:bg-[#121212] border border-slate-200 dark:border-[#292929] space-y-3"
+                            className="p-4 rounded-lg bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 space-y-3"
                         >
                             <label htmlFor="detail-reject-reason" className="form-label">
                                 Rejection Reason
@@ -461,9 +464,9 @@ const EventDetails = () => {
                         </form>
                     )}
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-2 border-t border-slate-100 dark:border-[#292929]">
-                        <div className="p-3.5 rounded-lg bg-slate-50 dark:bg-[#121212] border border-slate-100 dark:border-[#242424]">
-                            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-[#858585] flex items-center gap-1.5">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-2 border-t border-slate-100 dark:border-slate-800">
+                        <div className="p-3.5 rounded-lg bg-slate-50 dark:bg-slate-800/40">
+                            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
                                 <MapPin className="w-3.5 h-3.5" />
                                 Venue
                             </p>
@@ -471,8 +474,8 @@ const EventDetails = () => {
                                 {event.venue}
                             </p>
                         </div>
-                        <div className="p-3.5 rounded-lg bg-slate-50 dark:bg-[#121212] border border-slate-100 dark:border-[#242424]">
-                            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-[#858585] flex items-center gap-1.5">
+                        <div className="p-3.5 rounded-lg bg-slate-50 dark:bg-slate-800/40">
+                            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
                                 <CalendarDays className="w-3.5 h-3.5" />
                                 Starts
                             </p>
@@ -480,8 +483,8 @@ const EventDetails = () => {
                                 {formatDateTime(event.startDateTime)}
                             </p>
                         </div>
-                        <div className="p-3.5 rounded-lg bg-slate-50 dark:bg-[#121212] border border-slate-100 dark:border-[#242424]">
-                            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-[#858585] flex items-center gap-1.5">
+                        <div className="p-3.5 rounded-lg bg-slate-50 dark:bg-slate-800/40">
+                            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
                                 <Clock className="w-3.5 h-3.5" />
                                 Ends
                             </p>
@@ -489,8 +492,8 @@ const EventDetails = () => {
                                 {formatDateTime(event.endDateTime)}
                             </p>
                         </div>
-                        <div className="p-3.5 rounded-lg bg-slate-50 dark:bg-[#121212] border border-slate-100 dark:border-[#242424]">
-                            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-[#858585] flex items-center gap-1.5">
+                        <div className="p-3.5 rounded-lg bg-slate-50 dark:bg-slate-800/40">
+                            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
                                 <Users className="w-3.5 h-3.5" />
                                 Seat Capacity
                             </p>
@@ -509,7 +512,7 @@ const EventDetails = () => {
                         </p>
                     </div>
 
-                    <div className="pt-4 border-t border-slate-100 dark:border-[#292929] flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-[#858585]">
+                    <div className="pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
                         <span>
                             Registration Deadline: {formatDateTime(event.registrationDeadline)}
                         </span>
@@ -536,7 +539,7 @@ const EventDetails = () => {
                     {isStudent && reviewEligibility?.canReview && (
                         <form
                             onSubmit={handleSubmitReview}
-                            className="p-4 rounded-xl bg-slate-50 dark:bg-[#121212] border border-slate-200 dark:border-[#292929] space-y-3"
+                            className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 space-y-3"
                         >
                             <div className="flex flex-wrap items-center justify-between gap-2">
                                 <label className="form-label mb-0">
@@ -584,13 +587,13 @@ const EventDetails = () => {
                     )}
 
                     {isStudent && reviewEligibility && !reviewEligibility.canReview && (
-                        <p className="text-xs text-slate-500 dark:text-[#858585] bg-slate-50 dark:bg-[#121212] px-3.5 py-2.5 rounded-lg border border-slate-200/70 dark:border-[#292929]">
+                        <p className="text-xs text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/40 px-3.5 py-2.5 rounded-lg border border-slate-200/70 dark:border-slate-700/60">
                             {reviewEligibility.reason}
                         </p>
                     )}
 
                     {reviews.length > 0 && (
-                        <div className="divide-y divide-slate-100 dark:divide-[#242424]">
+                        <div className="divide-y divide-slate-100 dark:divide-slate-800">
                             {reviews.map((rev) => (
                                 <div key={rev._id} className="py-3.5 first:pt-0 last:pb-0 space-y-1">
                                     <div className="flex items-center justify-between gap-2">

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { AlertCircle, ArrowLeft, Loader2 } from "lucide-react";
 import api from "../services/api";
 import { Toast } from "../utils/toast";
 
@@ -21,24 +22,54 @@ const CreateIssue = () => {
         description: "",
         category: "",
     });
+    const [fieldErrors, setFieldErrors] = useState({});
     const [error, setError] = useState("");
     const [isLoading, setIsLoading] = useState(false);
 
     const handleChange = (e) => {
-        setFormData({ ...formData, [e.target.name]: e.target.value });
+        const { name, value } = e.target;
+        setFormData((prev) => ({ ...prev, [name]: value }));
+        setFieldErrors((prev) => ({ ...prev, [name]: "" }));
         setError("");
+    };
+
+    const validate = () => {
+        const errors = {};
+        const trimmedTitle = formData.title.trim();
+        const trimmedDescription = formData.description.trim();
+
+        if (!trimmedTitle) {
+            errors.title = "Issue title is required.";
+        } else if (trimmedTitle.length < 5) {
+            errors.title = "Title must be at least 5 characters.";
+        }
+
+        if (!formData.category) {
+            errors.category = "Please select an issue category.";
+        }
+
+        if (!trimmedDescription) {
+            errors.description = "Description is required.";
+        } else if (trimmedDescription.length < 10) {
+            errors.description =
+                "Please provide at least 10 characters describing the issue.";
+        }
+
+        setFieldErrors(errors);
+        return Object.keys(errors).length === 0;
     };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+        if (isLoading) return;
+
+        if (!validate()) {
+            setError("Please fix the highlighted fields before submitting.");
+            return;
+        }
 
         const trimmedTitle = formData.title.trim();
         const trimmedDescription = formData.description.trim();
-
-        if (!trimmedTitle || !formData.category || !trimmedDescription) {
-            setError("Please fill in all required fields.");
-            return;
-        }
 
         setIsLoading(true);
         try {
@@ -49,7 +80,7 @@ const CreateIssue = () => {
             });
             Toast.fire({
                 icon: "success",
-                title: response.data.message || "Issue created successfully.",
+                title: response.data.message || "Issue reported successfully.",
             });
             navigate("/student/my-issues");
         } catch (err) {
@@ -74,70 +105,65 @@ const CreateIssue = () => {
                 <button
                     type="button"
                     onClick={() => navigate(-1)}
-                    className="w-9 h-9 rounded-lg border border-slate-200 dark:border-[#292929] bg-white dark:bg-[#181818] flex items-center justify-center hover:bg-slate-50 dark:hover:bg-[#222222] transition-colors"
+                    aria-label="Go back"
+                    className="w-9 h-9 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors cursor-pointer shrink-0"
                 >
-                    <svg
-                        className="w-4 h-4 text-slate-600 dark:text-[#b3b3b3]"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                    >
-                        <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2}
-                            d="M15 19l-7-7 7-7"
-                        />
-                    </svg>
+                    <ArrowLeft className="w-4 h-4" />
                 </button>
                 <div>
-                    <h1 className="page-title">Raise New Issue</h1>
-                    <p className="text-slate-500 dark:text-[#858585] text-sm mt-0.5">
-                        Describe your problem and we'll get it resolved
+                    <h1 className="page-title">Report an Issue</h1>
+                    <p className="text-slate-500 dark:text-slate-400 text-sm mt-0.5">
+                        Describe your problem and track its resolution in My Issues
                     </p>
                 </div>
             </div>
 
-            <div className="card p-8">
+            <div className="card p-6 sm:p-8">
                 {error && (
-                    <div className="mb-6 px-4 py-3 bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900/50 rounded-lg flex items-center gap-2">
-                        <svg
-                            className="w-4 h-4 text-red-500 dark:text-red-400 shrink-0"
-                            fill="none"
-                            stroke="currentColor"
-                            viewBox="0 0 24 24"
-                        >
-                            <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                strokeWidth={2}
-                                d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-                            />
-                        </svg>
-                        <p className="text-red-600 dark:text-red-400 text-sm">{error}</p>
+                    <div
+                        role="alert"
+                        className="mb-6 px-4 py-3 bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/60 rounded-lg flex items-center gap-2"
+                    >
+                        <AlertCircle className="w-4 h-4 text-red-500 dark:text-red-400 shrink-0" />
+                        <p className="text-red-600 dark:text-red-300 text-sm">
+                            {error}
+                        </p>
                     </div>
                 )}
 
-                <form onSubmit={handleSubmit} className="space-y-6">
+                <form onSubmit={handleSubmit} className="space-y-6" noValidate>
                     <div>
-                        <label className="form-label">Issue Title</label>
+                        <label htmlFor="issue-title" className="form-label">
+                            Issue Title
+                        </label>
                         <input
+                            id="issue-title"
                             type="text"
                             name="title"
                             placeholder="e.g. Attendance not updated for Oct 15"
                             value={formData.title}
                             onChange={handleChange}
+                            disabled={isLoading}
                             className="form-input"
                             required
                         />
+                        {fieldErrors.title && (
+                            <p className="text-xs text-red-600 dark:text-red-400 mt-1">
+                                {fieldErrors.title}
+                            </p>
+                        )}
                     </div>
 
                     <div>
-                        <label className="form-label">Category</label>
+                        <label htmlFor="issue-category" className="form-label">
+                            Category
+                        </label>
                         <select
+                            id="issue-category"
                             name="category"
                             value={formData.category}
                             onChange={handleChange}
+                            disabled={isLoading}
                             className="form-input"
                             required
                         >
@@ -148,35 +174,65 @@ const CreateIssue = () => {
                                 </option>
                             ))}
                         </select>
+                        {fieldErrors.category && (
+                            <p className="text-xs text-red-600 dark:text-red-400 mt-1">
+                                {fieldErrors.category}
+                            </p>
+                        )}
                     </div>
 
                     <div>
-                        <label className="form-label">Description</label>
+                        <div className="flex items-center justify-between gap-2 mb-1.5">
+                            <label
+                                htmlFor="issue-description"
+                                className="form-label mb-0"
+                            >
+                                Description
+                            </label>
+                            <span className="text-xs text-slate-400 dark:text-slate-500">
+                                {formData.description.trim().length} chars
+                            </span>
+                        </div>
                         <textarea
+                            id="issue-description"
                             name="description"
-                            placeholder="Explain your issue in detail — what happened, when, and any other relevant info..."
+                            placeholder="Explain your issue in detail — what happened, when, and any relevant details..."
                             value={formData.description}
                             onChange={handleChange}
-                            className="form-input resize-none"
+                            disabled={isLoading}
+                            className="form-input resize-y min-h-[120px]"
                             rows={5}
                             required
                         />
+                        {fieldErrors.description && (
+                            <p className="text-xs text-red-600 dark:text-red-400 mt-1">
+                                {fieldErrors.description}
+                            </p>
+                        )}
                     </div>
 
-                    <div className="flex gap-3 pt-2">
+                    <div className="flex flex-col-reverse sm:flex-row gap-3 pt-2">
                         <button
                             type="button"
                             onClick={() => navigate(-1)}
-                            className="btn-ghost flex-1 py-3 text-sm"
+                            disabled={isLoading}
+                            className="btn-ghost flex-1 py-3 text-sm disabled:opacity-60 disabled:cursor-not-allowed"
                         >
                             Cancel
                         </button>
                         <button
                             type="submit"
                             disabled={isLoading}
-                            className="btn-primary flex-1 py-3 text-sm disabled:opacity-60 disabled:cursor-not-allowed disabled:transform-none"
+                            className="btn-primary flex-1 py-3 text-sm disabled:opacity-60 disabled:cursor-not-allowed"
                         >
-                            {isLoading ? "Submitting..." : "Submit Issue"}
+                            {isLoading ? (
+                                <>
+                                    <Loader2 className="w-4 h-4 animate-spin" />
+                                    Submitting...
+                                </>
+                            ) : (
+                                "Submit Issue"
+                            )}
                         </button>
                     </div>
                 </form>
