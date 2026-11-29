@@ -4,6 +4,7 @@ import {
     AlertCircle,
     CheckCircle2,
     ClipboardList,
+    Download,
     QrCode,
     Users,
     XCircle,
@@ -40,6 +41,7 @@ const EventRegistrations = () => {
     const [verifying, setVerifying] = useState(false);
     const [verifyFeedback, setVerifyFeedback] = useState(null);
     const [busyRegId, setBusyRegId] = useState("");
+    const [exportingCsv, setExportingCsv] = useState(false);
 
     useEffect(() => {
         const loadEvents = async () => {
@@ -161,6 +163,37 @@ const EventRegistrations = () => {
         }
     };
 
+    const handleExportCsv = async () => {
+        if (!selectedEventId) return;
+        setExportingCsv(true);
+        try {
+            const res = await api.get(`/events/${selectedEventId}/export-csv`, {
+                responseType: "blob",
+            });
+            const blob = new Blob([res.data], { type: "text/csv;charset=utf-8;" });
+            const url = window.URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.href = url;
+            link.setAttribute(
+                "download",
+                `event-${selectedEventId}-registrations.csv`
+            );
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            window.URL.revokeObjectURL(url);
+        } catch (err) {
+            Toast.fire({
+                icon: "error",
+                title:
+                    err.response?.data?.message ||
+                    "Failed to export registrations CSV.",
+            });
+        } finally {
+            setExportingCsv(false);
+        }
+    };
+
     if (isLoadingEvents) return <Loader label="Loading events..." />;
 
     return (
@@ -174,11 +207,11 @@ const EventRegistrations = () => {
                 </div>
 
                 {events.length > 0 && (
-                    <div className="w-full sm:w-80">
+                    <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto">
                         <select
                             value={selectedEventId}
                             onChange={(e) => handleEventChange(e.target.value)}
-                            className="form-input"
+                            className="form-input w-full sm:w-72"
                             aria-label="Select event"
                         >
                             {events.map((ev) => (
@@ -188,6 +221,15 @@ const EventRegistrations = () => {
                                 </option>
                             ))}
                         </select>
+                        <button
+                            type="button"
+                            disabled={!selectedEventId || exportingCsv}
+                            onClick={handleExportCsv}
+                            className="btn-secondary text-xs shrink-0 disabled:opacity-60"
+                        >
+                            <Download className="w-4 h-4" />
+                            {exportingCsv ? "Exporting..." : "Export CSV"}
+                        </button>
                     </div>
                 )}
             </div>
@@ -215,7 +257,7 @@ const EventRegistrations = () => {
                     <section className="card p-5 space-y-4">
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                             <div className="flex items-center gap-2">
-                                <QrCode className="w-5 h-5 text-indigo-500" />
+                                <QrCode className="w-5 h-5 text-sky-500" />
                                 <h2 className="text-base font-semibold text-slate-900 dark:text-white">
                                     Verify Ticket & Check In
                                 </h2>
@@ -294,7 +336,7 @@ const EventRegistrations = () => {
                     ) : (
                         <div className="card overflow-x-auto">
                             <table className="w-full text-left text-sm">
-                                <thead className="border-b border-slate-200 dark:border-slate-800 text-xs uppercase text-slate-500 dark:text-slate-400">
+                                <thead className="border-b border-slate-200 dark:border-[#292929] text-xs uppercase text-slate-500 dark:text-[#858585]">
                                     <tr>
                                         <th className="py-3 px-4">Student</th>
                                         <th className="py-3 px-4">Ticket ID</th>

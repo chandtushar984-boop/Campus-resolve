@@ -98,16 +98,16 @@ const Register = () => {
     };
 
     return (
-        <div className="min-h-[calc(100vh-130px)] flex items-center justify-center p-4 bg-slate-50 dark:bg-slate-950 py-10">
+        <div className="min-h-[calc(100vh-130px)] flex items-center justify-center p-4 bg-slate-50 dark:bg-[#090909] py-10 transition-colors duration-200">
             <div className="w-full max-w-lg">
                 <div className="text-center mb-7">
-                    <div className="inline-flex w-12 h-12 rounded-xl bg-indigo-600 items-center justify-center shadow-sm mb-4 text-white">
+                    <div className="inline-flex w-12 h-12 rounded-xl bg-sky-600 items-center justify-center shadow-xs mb-4 text-white">
                         <UserPlus className="w-6 h-6" />
                     </div>
                     <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
                         Create your account
                     </h1>
-                    <p className="text-slate-500 dark:text-slate-400 text-sm mt-1">
+                    <p className="text-slate-500 dark:text-[#858585] text-sm mt-1">
                         Student registration for CampusResolve
                     </p>
                 </div>
@@ -187,7 +187,7 @@ const Register = () => {
                                 id="reg-password"
                                 type="password"
                                 name="password"
-                                placeholder="Create a strong password"
+                                placeholder="Create a strong password (min 6 characters)"
                                 value={formData.password}
                                 onChange={handleChange}
                                 className="form-input"
@@ -248,11 +248,11 @@ const Register = () => {
                     </form>
                 </div>
 
-                <p className="text-center mt-5 text-sm text-slate-500 dark:text-slate-400">
+                <p className="text-center mt-5 text-sm text-slate-500 dark:text-[#858585]">
                     Already have an account?{" "}
                     <Link
                         to="/login"
-                        className="font-semibold text-indigo-600 dark:text-indigo-400 hover:underline"
+                        className="font-semibold text-sky-600 dark:text-sky-400 hover:underline"
                     >
                         Sign in
                     </Link>

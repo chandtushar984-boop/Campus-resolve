@@ -124,7 +124,7 @@ const ClubAnnouncements = () => {
             {/* Create Announcement */}
             <section className="card p-6">
                 <h2 className="text-base font-semibold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
-                    <Plus className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+                    <Plus className="w-4 h-4 text-sky-600 dark:text-sky-400" />
                     New Announcement
                 </h2>
                 <form onSubmit={handleCreate} className="space-y-4">

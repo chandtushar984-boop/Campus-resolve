@@ -1,5 +1,5 @@
 import { useCallback, useContext, useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
     AlertCircle,
     ArrowRight,
@@ -28,9 +28,11 @@ const CLUB_CATEGORIES = [
 
 const ClubsDirectory = () => {
     const { user } = useContext(AuthContext);
+    const navigate = useNavigate();
     const role = normalizeRole(user?.role);
-    const isFaculty = role === "faculty";
-    const isStudent = role === "student";
+    const isFaculty = Boolean(user) && role === "faculty";
+    const isStudent = Boolean(user) && role === "student";
+    const isGuest = !user;
 
     const [clubs, setClubs] = useState([]);
     const [isLoading, setIsLoading] = useState(true);
@@ -70,6 +72,14 @@ const ClubsDirectory = () => {
     }, [fetchClubs]);
 
     const handleJoinLeave = async (club) => {
+        if (!user) {
+            Toast.fire({
+                icon: "info",
+                title: "Please sign in to join a club.",
+            });
+            navigate("/login");
+            return;
+        }
         setBusyClubId(club._id);
         try {
             if (club.isMember) {
@@ -126,7 +136,11 @@ const ClubsDirectory = () => {
         }
     };
 
-    const detailBasePath = isFaculty ? "/faculty/clubs" : "/student/clubs";
+    const detailBasePath = isFaculty
+        ? "/faculty/clubs"
+        : user
+          ? "/student/clubs"
+          : "/clubs";
 
     return (
         <div className="page-wrapper space-y-6">
@@ -323,10 +337,10 @@ const ClubsDirectory = () => {
                                             <img
                                                 src={club.logo}
                                                 alt={club.name}
-                                                className="w-11 h-11 rounded-lg object-cover border border-slate-200 dark:border-slate-700 shrink-0"
+                                                className="w-11 h-11 rounded-lg object-cover border border-slate-200 dark:border-[#292929] shrink-0"
                                             />
                                         ) : (
-                                            <div className="w-11 h-11 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-bold text-sm shrink-0">
+                                            <div className="w-11 h-11 rounded-lg bg-sky-50 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400 flex items-center justify-center font-bold text-sm shrink-0">
                                                 {club.name?.charAt(0)?.toUpperCase()}
                                             </div>
                                         )}
@@ -334,7 +348,7 @@ const ClubsDirectory = () => {
                                             <h2 className="font-semibold text-slate-900 dark:text-white text-base truncate">
                                                 {club.name}
                                             </h2>
-                                            <span className="inline-block mt-1 px-2 py-0.5 text-[11px] font-semibold rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300">
+                                            <span className="inline-block mt-1 px-2 py-0.5 text-[11px] font-semibold rounded-full bg-sky-50 dark:bg-sky-950/40 text-sky-700 dark:text-sky-300">
                                                 {club.category}
                                             </span>
                                         </div>
@@ -346,7 +360,7 @@ const ClubsDirectory = () => {
                                 </p>
                             </div>
 
-                            <div className="space-y-3 pt-3 border-t border-slate-100 dark:border-slate-800">
+                            <div className="space-y-3 pt-3 border-t border-slate-100 dark:border-[#292929]">
                                 <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
                                     <span className="inline-flex items-center gap-1.5">
                                         <Users className="w-3.5 h-3.5" />
@@ -371,7 +385,7 @@ const ClubsDirectory = () => {
                                         View Details
                                         <ArrowRight className="w-3.5 h-3.5" />
                                     </Link>
-                                    {isStudent && (
+                                    {(isStudent || isGuest) && (
                                         <button
                                             type="button"
                                             disabled={busyClubId === club._id}
