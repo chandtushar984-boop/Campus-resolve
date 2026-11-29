@@ -1,6 +1,7 @@
+
 import { useContext, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { UserPlus } from "lucide-react";
+import { UserPlus, Eye, EyeOff } from "lucide-react";
 import api from "../services/api";
 import { Toast } from "../utils/toast.js";
 import { AuthContext } from "../context/AuthContext.jsx";
@@ -32,8 +33,10 @@ const Register = () => {
         course: "",
         semester: "",
     });
+
     const [fieldErrors, setFieldErrors] = useState({});
     const [isLoading, setIsLoading] = useState(false);
+    const [showPassword, setShowPassword] = useState(false);
 
     useEffect(() => {
         if (token && user) {
@@ -43,11 +46,12 @@ const Register = () => {
 
     const handleChange = (e) => {
         const { name, value } = e.target;
+
         const nextValue =
             name === "rollNo" ? value.replace(/\D/g, "").slice(0, 10) : value;
 
-        setFormData({ ...formData, [name]: nextValue });
-        setFieldErrors({ ...fieldErrors, [name]: "" });
+        setFormData((prev) => ({ ...prev, [name]: nextValue }));
+        setFieldErrors((prev) => ({ ...prev, [name]: "" }));
     };
 
     const validate = () => {
@@ -62,6 +66,7 @@ const Register = () => {
                 "Email must be in the format 10digitrollnumber@krmu.edu.in";
         } else {
             const emailRoll = formData.email.split("@")[0];
+
             if (emailRoll !== formData.rollNo) {
                 errors.email = "Email roll number must match the Roll Number.";
             }
@@ -77,15 +82,23 @@ const Register = () => {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+
         if (!validate()) return;
 
         setIsLoading(true);
+
         try {
-            const response = await api.post("/auth/register", formData);
+            const response = await api.post("/auth/register", {
+                ...formData,
+                name: formData.name.trim(),
+                email: formData.email.trim(),
+            });
+
             Toast.fire({
                 icon: "success",
                 title: response.data.message || "Registration successful",
             });
+
             navigate("/login");
         } catch (err) {
             Toast.fire({
@@ -104,6 +117,7 @@ const Register = () => {
                     <div className="inline-flex w-12 h-12 rounded-xl bg-sky-600 items-center justify-center shadow-xs mb-4 text-white">
                         <UserPlus className="w-6 h-6" />
                     </div>
+
                     <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
                         Create your account
                     </h1>
@@ -123,6 +137,7 @@ const Register = () => {
                                 <label htmlFor="reg-name" className="form-label">
                                     Full Name
                                 </label>
+
                                 <input
                                     id="reg-name"
                                     type="text"
@@ -131,13 +146,16 @@ const Register = () => {
                                     value={formData.name}
                                     onChange={handleChange}
                                     className="form-input"
+                                    autoComplete="name"
                                     required
                                 />
                             </div>
+
                             <div>
                                 <label htmlFor="reg-roll" className="form-label">
                                     Roll Number
                                 </label>
+
                                 <input
                                     id="reg-roll"
                                     type="text"
@@ -150,6 +168,7 @@ const Register = () => {
                                     className="form-input"
                                     required
                                 />
+
                                 {fieldErrors.rollNo && (
                                     <p className="text-xs text-red-600 dark:text-red-400 mt-1">
                                         {fieldErrors.rollNo}
@@ -162,6 +181,7 @@ const Register = () => {
                             <label htmlFor="reg-email" className="form-label">
                                 Email Address
                             </label>
+
                             <input
                                 id="reg-email"
                                 type="email"
@@ -170,8 +190,10 @@ const Register = () => {
                                 value={formData.email}
                                 onChange={handleChange}
                                 className="form-input"
+                                autoComplete="email"
                                 required
                             />
+
                             {fieldErrors.email && (
                                 <p className="text-xs text-red-600 dark:text-red-400 mt-1">
                                     {fieldErrors.email}
@@ -183,16 +205,32 @@ const Register = () => {
                             <label htmlFor="reg-password" className="form-label">
                                 Password
                             </label>
-                            <input
-                                id="reg-password"
-                                type="password"
-                                name="password"
-                                placeholder="Create a strong password (min 6 characters)"
-                                value={formData.password}
-                                onChange={handleChange}
-                                className="form-input"
-                                required
-                            />
+                            <div className="relative">
+                                <input
+                                    id="reg-password"
+                                    type={showPassword ? "text" : "password"}
+                                    name="password"
+                                    placeholder="Create a strong password (min 6 characters)"
+                                    value={formData.password}
+                                    onChange={handleChange}
+                                    className="form-input pr-12"
+                                    autoComplete="new-password"
+                                    required
+                                />
+
+                                <button
+                                    type="button"
+                                    onClick={() => setShowPassword((prev) => !prev)}
+                                    className="absolute inset-y-0 right-3 flex items-center text-slate-500 hover:text-sky-600 dark:text-slate-400 dark:hover:text-sky-400"
+                                    aria-label={showPassword ? "Hide password" : "Show password"}
+                                >
+                                    {showPassword ? (
+                                        <EyeOff className="w-5 h-5" />
+                                    ) : (
+                                        <Eye className="w-5 h-5" />
+                                    )}
+                                </button>
+                            </div>
                         </div>
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -200,6 +238,7 @@ const Register = () => {
                                 <label htmlFor="reg-course" className="form-label">
                                     Course
                                 </label>
+
                                 <select
                                     id="reg-course"
                                     name="course"
@@ -209,22 +248,26 @@ const Register = () => {
                                     required
                                 >
                                     <option value="">Select your course</option>
+
                                     {courseOptions.map((c) => (
                                         <option key={c} value={c}>
                                             {c}
                                         </option>
                                     ))}
                                 </select>
+
                                 {fieldErrors.course && (
                                     <p className="text-xs text-red-600 dark:text-red-400 mt-1">
                                         {fieldErrors.course}
                                     </p>
                                 )}
                             </div>
+
                             <div>
                                 <label htmlFor="reg-semester" className="form-label">
                                     Semester
                                 </label>
+
                                 <input
                                     id="reg-semester"
                                     type="text"

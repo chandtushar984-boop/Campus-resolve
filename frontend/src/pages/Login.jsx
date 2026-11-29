@@ -1,6 +1,14 @@
+
 import { useContext, useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { GraduationCap, Shield, UserCheck, Users } from "lucide-react";
+import {
+    GraduationCap,
+    Shield,
+    UserCheck,
+    Users,
+    Eye,
+    EyeOff,
+} from "lucide-react";
 import api from "../services/api.js";
 import { AuthContext } from "../context/AuthContext.jsx";
 import { getDashboardPath } from "../config/navigation.js";
@@ -20,10 +28,15 @@ const Login = () => {
     const navigate = useNavigate();
     const { user, token, setUser, setToken } = useContext(AuthContext);
 
-    const [formData, setFormData] = useState({ email: "", password: "" });
+    const [formData, setFormData] = useState({
+        email: "",
+        password: "",
+    });
+
     const [fieldErrors, setFieldErrors] = useState({});
     const [isLoading, setIsLoading] = useState(false);
     const [demoLoadingRole, setDemoLoadingRole] = useState("");
+    const [showPassword, setShowPassword] = useState(false);
 
     useEffect(() => {
         if (token && user) {
@@ -32,17 +45,29 @@ const Login = () => {
     }, [token, user, navigate]);
 
     const handleChange = (e) => {
-        setFormData({ ...formData, [e.target.name]: e.target.value });
-        setFieldErrors({ ...fieldErrors, [e.target.name]: "" });
+        const { name, value } = e.target;
+
+        setFormData((prev) => ({
+            ...prev,
+            [name]: value,
+        }));
+
+        setFieldErrors((prev) => ({
+            ...prev,
+            [name]: "",
+        }));
     };
 
     const validate = () => {
         const errors = {};
         const email = formData.email.trim();
 
-        if (email !== ADMIN_EMAIL && !STUDENT_EMAIL_REGEX.test(email) && !email.endsWith("@krmu.edu.in")) {
-            errors.email =
-                "Enter your university email (@krmu.edu.in).";
+        if (
+            email !== ADMIN_EMAIL &&
+            !STUDENT_EMAIL_REGEX.test(email) &&
+            !email.endsWith("@krmu.edu.in")
+        ) {
+            errors.email = "Enter your university email (@krmu.edu.in).";
         }
 
         if (!formData.password) {
@@ -56,6 +81,7 @@ const Login = () => {
     const completeLogin = (nextToken, nextUser, message) => {
         localStorage.setItem("token", nextToken);
         localStorage.setItem("user", JSON.stringify(nextUser));
+
         setToken(nextToken);
         setUser(nextUser);
 
@@ -69,11 +95,17 @@ const Login = () => {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+
         if (!validate()) return;
 
         setIsLoading(true);
+
         try {
-            const response = await api.post("/auth/login", formData);
+            const response = await api.post("/auth/login", {
+                ...formData,
+                email: formData.email.trim(),
+            });
+
             completeLogin(
                 response.data.token,
                 response.data.user,
@@ -93,8 +125,10 @@ const Login = () => {
 
     const handleDemoLogin = async (role) => {
         setDemoLoadingRole(role);
+
         try {
             const response = await api.post("/auth/demo-login", { role });
+
             completeLogin(
                 response.data.token,
                 response.data.user,
@@ -119,6 +153,7 @@ const Login = () => {
                     <div className="inline-flex w-12 h-12 rounded-xl bg-sky-600 items-center justify-center shadow-xs mb-4 text-white">
                         <GraduationCap className="w-6 h-6" />
                     </div>
+
                     <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
                         Welcome back
                     </h1>
@@ -137,6 +172,7 @@ const Login = () => {
                             <label htmlFor="login-email" className="form-label">
                                 Email Address
                             </label>
+
                             <input
                                 id="login-email"
                                 type="email"
@@ -145,8 +181,10 @@ const Login = () => {
                                 value={formData.email}
                                 onChange={handleChange}
                                 className="form-input"
+                                autoComplete="username"
                                 required
                             />
+
                             {fieldErrors.email && (
                                 <p className="text-xs text-red-600 dark:text-red-400 mt-1">
                                     {fieldErrors.email}
@@ -155,19 +193,46 @@ const Login = () => {
                         </div>
 
                         <div>
-                            <label htmlFor="login-password" className="form-label">
+                            <label
+                                htmlFor="login-password"
+                                className="form-label"
+                            >
                                 Password
                             </label>
-                            <input
-                                id="login-password"
-                                type="password"
-                                name="password"
-                                placeholder="••••••••"
-                                value={formData.password}
-                                onChange={handleChange}
-                                className="form-input"
-                                required
-                            />
+
+                            <div className="relative">
+                                <input
+                                    id="login-password"
+                                    type={showPassword ? "text" : "password"}
+                                    name="password"
+                                    placeholder="Enter your password"
+                                    value={formData.password}
+                                    onChange={handleChange}
+                                    className="form-input pr-12"
+                                    autoComplete="current-password"
+                                    required
+                                />
+
+                                <button
+                                    type="button"
+                                    onClick={() =>
+                                        setShowPassword((prev) => !prev)
+                                    }
+                                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-sky-600 dark:text-slate-400 dark:hover:text-sky-400"
+                                    aria-label={
+                                        showPassword
+                                            ? "Hide password"
+                                            : "Show password"
+                                    }
+                                >
+                                    {showPassword ? (
+                                        <EyeOff className="w-5 h-5" />
+                                    ) : (
+                                        <Eye className="w-5 h-5" />
+                                    )}
+                                </button>
+                            </div>
+
                             {fieldErrors.password && (
                                 <p className="text-xs text-red-600 dark:text-red-400 mt-1">
                                     {fieldErrors.password}
@@ -189,21 +254,30 @@ const Login = () => {
                         <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-[#858585] text-center mb-3">
                             Quick Demo Access
                         </p>
+
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                             {DEMO_OPTIONS.map((item) => {
                                 const Icon = item.icon;
                                 const busy = demoLoadingRole === item.role;
+
                                 return (
                                     <button
                                         key={item.role}
                                         type="button"
-                                        onClick={() => handleDemoLogin(item.role)}
-                                        disabled={isLoading || Boolean(demoLoadingRole)}
+                                        onClick={() =>
+                                            handleDemoLogin(item.role)
+                                        }
+                                        disabled={
+                                            isLoading ||
+                                            Boolean(demoLoadingRole)
+                                        }
                                         className="btn-secondary text-xs px-2.5 py-2 disabled:opacity-60 disabled:cursor-not-allowed"
                                     >
                                         <Icon className="w-3.5 h-3.5 shrink-0 text-sky-600 dark:text-sky-400" />
                                         <span className="truncate">
-                                            {busy ? "Signing in..." : item.label}
+                                            {busy
+                                                ? "Signing in..."
+                                                : item.label}
                                         </span>
                                     </button>
                                 );
