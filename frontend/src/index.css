@@ -298,6 +298,7 @@
     color: #f8fafc;
   }
 }
+
 /* Card hover enhancement */
 @media (hover: hover) {
   .card {
@@ -312,5 +313,17 @@
   .dark .card:hover {
     box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
     border-color: #6366f1;
+  }
+}
+/* Small screen layout improvements */
+@media (max-width: 480px) {
+  .page-wrapper {
+    padding-left: 0.875rem;
+    padding-right: 0.875rem;
+  }
+
+  .page-title {
+    font-size: 1.3rem;
+    line-height: 1.35;
   }
 }
