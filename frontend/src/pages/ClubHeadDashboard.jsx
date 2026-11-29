@@ -114,7 +114,11 @@ const ClubHeadDashboard = () => {
                         </Link>
                         <Link
                             to="/club-head/events"
+<<<<<<< HEAD
                             className="inline-flex items-center justify-center gap-2 min-h-[42px] px-4 py-2 rounded-lg bg-white/10 dark:bg-[#1f1f1f] text-white border border-white/20 dark:border-[#333333] font-semibold text-sm hover:bg-white/15 dark:hover:bg-[#282828] transition-colors no-underline"
+=======
+                            className="inline-flex items-center justify-center gap-2 min-h-[42px] px-4 py-2 rounded-lg bg-indigo-500/40 text-white border border-indigo-300/40 font-semibold text-sm hover:bg-indigo-500/60 transition-colors no-underline"
+>>>>>>> origin/main
                         >
                             <CalendarRange className="w-4 h-4" />
                             Manage Events
@@ -182,7 +186,11 @@ const ClubHeadDashboard = () => {
                                     <h3 className="font-semibold text-slate-900 dark:text-white text-sm truncate">
                                         {club.name}
                                     </h3>
+<<<<<<< HEAD
                                     <p className="text-xs text-slate-500 dark:text-[#858585]">
+=======
+                                    <p className="text-xs text-slate-500 dark:text-slate-400">
+>>>>>>> origin/main
                                         {club.category} · {analytics?.memberCount ?? 0} members · {announcementsCount} announcements
                                     </p>
                                 </div>
@@ -228,21 +236,35 @@ const ClubHeadDashboard = () => {
                         </Link>
                     </div>
                     {eventStats.length === 0 ? (
+<<<<<<< HEAD
                         <div className="flex-1 flex flex-col items-center justify-center text-center py-8 px-4 rounded-lg bg-slate-50 dark:bg-[#121212] border border-dashed border-slate-200 dark:border-[#292929]">
                             <CalendarRange className="w-8 h-8 text-slate-400 dark:text-[#858585] mb-2.5" />
                             <p className="text-sm font-medium text-slate-700 dark:text-slate-200">
                                 No club events created yet
                             </p>
                             <p className="text-xs text-slate-500 dark:text-[#858585] mt-1 max-w-xs">
+=======
+                        <div className="flex-1 flex flex-col items-center justify-center text-center py-8 px-4 rounded-lg bg-slate-50 dark:bg-slate-800/40 border border-dashed border-slate-200 dark:border-slate-700">
+                            <CalendarRange className="w-8 h-8 text-slate-400 dark:text-slate-500 mb-2.5" />
+                            <p className="text-sm font-medium text-slate-700 dark:text-slate-200">
+                                No club events created yet
+                            </p>
+                            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-xs">
+>>>>>>> origin/main
                                 Submitted event proposals, registration counts, and ratings will appear here.
                             </p>
                         </div>
                     ) : (
+<<<<<<< HEAD
                         <div className="divide-y divide-slate-100 dark:divide-[#242424] border border-slate-100 dark:border-[#242424] rounded-lg overflow-hidden">
+=======
+                        <div className="divide-y divide-slate-100 dark:divide-slate-800 border border-slate-100 dark:border-slate-800 rounded-lg overflow-hidden">
+>>>>>>> origin/main
                             {eventStats.slice(0, 4).map((ev) => (
                                 <Link
                                     key={ev._id}
                                     to={`/events/${ev._id}`}
+<<<<<<< HEAD
                                     className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-slate-50 dark:hover:bg-[#1c1c1c] transition-colors no-underline"
                                 >
                                     <div className="min-w-0">
@@ -250,6 +272,15 @@ const ClubHeadDashboard = () => {
                                             {ev.title}
                                         </p>
                                         <p className="text-xs text-slate-500 dark:text-[#858585]">
+=======
+                                    className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors no-underline"
+                                >
+                                    <div className="min-w-0">
+                                        <p className="text-sm font-medium text-slate-800 dark:text-slate-100 truncate">
+                                            {ev.title}
+                                        </p>
+                                        <p className="text-xs text-slate-500 dark:text-slate-400">
+>>>>>>> origin/main
                                             {ev.approvalStatus} · {ev.registeredCount} / {ev.seatCapacity} seats
                                         </p>
                                     </div>
@@ -260,7 +291,11 @@ const ClubHeadDashboard = () => {
                                                 {ev.averageRating} ({ev.reviewCount})
                                             </span>
                                         ) : (
+<<<<<<< HEAD
                                             <span className="text-xs text-slate-400 dark:text-[#858585]">No reviews</span>
+=======
+                                            <span className="text-xs text-slate-400">No reviews</span>
+>>>>>>> origin/main
                                         )}
                                     </div>
                                 </Link>
@@ -284,7 +319,11 @@ const ClubHeadDashboard = () => {
                             <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
                                 Event Registrations &amp; CSV Export
                             </h3>
+<<<<<<< HEAD
                             <p className="text-xs text-slate-500 dark:text-[#858585] truncate">
+=======
+                            <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
+>>>>>>> origin/main
                                 Verify QR tickets, mark attendance, and export CSV
                             </p>
                         </div>

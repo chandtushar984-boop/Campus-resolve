@@ -77,7 +77,11 @@ const FacultyAnalytics = () => {
                                 <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                                     {card.label}
                                 </span>
+<<<<<<< HEAD
                                 <span className="w-9 h-9 rounded-lg bg-sky-50 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
+=======
+                                <span className="w-9 h-9 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+>>>>>>> origin/main
                                     <Icon className="w-4 h-4" />
                                 </span>
                             </div>
